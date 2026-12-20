@@ -1,7 +1,8 @@
 // SealedVerdict frontend: public verifier screen. Never renders the supplied document.
 const VERDICT_TEXT = {
-  VERIFIED: "Receipt signature valid and commitment matches the onchain record.",
-  MISMATCH: "Receipt or onchain record does not match. See failed checks below.",
+  VERIFIED: "Receipt signature valid, signer is the pinned official NEAR signer, and commitment matches the onchain record at the official registry.",
+  MISMATCH: "Receipt, signer, or onchain record does not match. See failed checks below.",
+  NOT_REGISTERED: "Receipt is valid, but this commitment is not recorded onchain at the official registry yet. Ask the holder to record it, then verify again.",
   MOCK_NOT_ATTESTED: "Mock receipt: no TEE inference and no signature. Not attested.",
 };
 
@@ -61,15 +62,14 @@ async function runVerify() {
     return setStatus(status, "Receipt must be a JSON object.", "err");
   }
   const doc = $("verify-doc").value;
-  const registryAddress = $("verify-registry").value.trim();
   const btn = $("btn-verify");
   const seq = ++verifySeq;
   btn.disabled = true;
-  setStatus(status, "Verifying signature and onchain commitment…");
+  setStatus(status, "Verifying signature, pinned signer, and onchain commitment…");
   try {
+    // The registry address is chosen by the server, never by this page.
     const body = { receipt };
     if (doc.length > 0) body.document = doc;
-    if (registryAddress) body.registryAddress = registryAddress;
     const out = await api("/api/verify", body);
     if (seq !== verifySeq) return;
     renderVerify(out);
@@ -90,7 +90,9 @@ function renderVerify(out) {
   box.hidden = false;
   const banner = $("verify-verdict");
   banner.textContent = out.verdict;
-  banner.className = "verdict-banner " + (out.verdict === "VERIFIED" ? "good" : out.verdict === "MOCK_NOT_ATTESTED" ? "warn" : "bad");
+  banner.className =
+    "verdict-banner " +
+    (out.verdict === "VERIFIED" ? "good" : out.verdict === "MISMATCH" ? "bad" : "warn");
   banner.title = VERDICT_TEXT[out.verdict] || "";
   $("verify-summary").textContent =
     `${VERDICT_TEXT[out.verdict] || out.verdict} · mode=${out.mode} · signatureKind=${out.signatureKind}` +

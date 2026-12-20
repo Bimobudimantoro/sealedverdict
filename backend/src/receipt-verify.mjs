@@ -11,6 +11,7 @@ import { verify as cryptoVerify, createPublicKey } from "node:crypto";
 import { verifyMessage } from "ethers";
 import { MODEL_ID } from "./config.mjs";
 import { sha256Hex, computeCommitment, parseSignedText } from "./commitment.mjs";
+import { isOfficialSigner, PINNED_SIGNERS, PINNED_SIGNERS_SOURCE } from "./pinned-signers.mjs";
 
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
@@ -40,7 +41,7 @@ export function isValidEd25519Signature(signedText, signature, signingAddress) {
   }
 }
 
-export function verifyReceiptOffline(receipt, { documentText = null } = {}) {
+export function verifyReceiptOffline(receipt, { documentText = null, pinnedSigners = PINNED_SIGNERS } = {}) {
   const checks = [];
   const add = (id, ok, detail) => checks.push({ id, ok: Boolean(ok), detail });
 
@@ -104,6 +105,25 @@ export function verifyReceiptOffline(receipt, { documentText = null } = {}) {
     sigDetail = isMock ? "MOCK receipt has no signature" : "Signature kind not accepted";
   }
   add("signature_valid", sigOk, sigDetail);
+
+  // Signer pinning: a valid signature from a self-made key is not enough.
+  // The signer must be on the server's pinned allowlist of official NEAR
+  // signers for this model (source: public NEAR AI Cloud attestation report).
+  const signerOk =
+    !isMock &&
+    isOfficialSigner(
+      { signatureKind: r.signatureKind, signingAlgo: r.signingAlgo, signingAddress: r.signingAddress, model: r.model },
+      pinnedSigners,
+    );
+  add(
+    "signer_official",
+    signerOk,
+    isMock
+      ? "MOCK receipt has no official signer"
+      : signerOk
+        ? `Signer is pinned official NEAR signer (${PINNED_SIGNERS_SOURCE})`
+        : `Signer ${r.signingAlgo || "?"}:${r.signingAddress || "(none)"} for ${r.signatureKind || "?"} is not in the pinned official signer allowlist`,
+  );
 
   const responseHashOk = Boolean(parsed) && parsed.responseHash === String(r.responseHash || "").toLowerCase();
   add("response_hash_matches", responseHashOk, responseHashOk ? "responseHash equals signed response hash" : "responseHash differs from signed text");

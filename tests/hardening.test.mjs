@@ -26,6 +26,7 @@ async function startApp(opts = {}) {
     store,
     evaluate: opts.evaluate,
     readCommitment: opts.readCommitment,
+    pinnedSigners: opts.pinnedSigners,
   });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, "127.0.0.1", () => resolve(s));
@@ -211,7 +212,8 @@ test("corrupted receipts are rejected by the verifier", async () => {
   const { result } = makeLiveInputs();
   const live = buildLiveReceipt({ evaluation: EVAL, completion: COMPLETION, verification: result, documentText: DOC, salt: "0x" + "5a".repeat(32), createdAt: "2026-12-21T00:00:00.000Z" });
   const readCommitment = async (hash) => ({ found: true, chainId: 97, registryAddress: REGISTRY, commitmentHash: hash, grade: live.grade, modelId: live.model, timestamp: 1790000000, creator: REGISTRY });
-  const t = await startApp({ readCommitment });
+  const testPinned = [{ model: live.model, signatureKind: live.signatureKind, signingAlgo: live.signingAlgo, signingAddress: live.signingAddress }];
+  const t = await startApp({ readCommitment, pinnedSigners: testPinned });
   try {
     const good = await t.post("/api/verify", { receipt: live });
     assert.equal(good.body.verdict, "VERIFIED");
@@ -266,5 +268,6 @@ test("verifier accepts a receipt round-tripped through the share-link encoding",
   const live = buildLiveReceipt({ evaluation: EVAL, completion: COMPLETION, verification: result, documentText: DOC, salt: "0x" + "5a".repeat(32), createdAt: "2026-12-21T00:00:00.000Z" });
   const roundTripped = decodeReceiptFragment(encodeReceiptFragment(live));
   assert.deepEqual(roundTripped, live);
-  assert.equal(verifyReceiptOffline(roundTripped).verified, true);
+  const testPinned = [{ model: live.model, signatureKind: live.signatureKind, signingAlgo: live.signingAlgo, signingAddress: live.signingAddress }];
+  assert.equal(verifyReceiptOffline(roundTripped, { pinnedSigners: testPinned }).verified, true);
 });

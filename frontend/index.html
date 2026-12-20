@@ -121,8 +121,8 @@
         <label class="field-label" for="verify-doc">Optional: original document (hashed only, never displayed)</label>
         <textarea id="verify-doc" rows="3" placeholder="Paste the document to check its sha256 against the receipt. Leave empty to skip."></textarea>
 
-        <label class="field-label" for="verify-registry">Registry address on BNB testnet (optional if the backend has one)</label>
-        <input id="verify-registry" type="text" placeholder="0x… CommitmentRegistry on chainId 97" />
+        <label class="field-label" for="verify-hint">Registry used for verification</label>
+        <p class="hint">The official CommitmentRegistry address (BNB testnet, chainId 97) is chosen by the server configuration. A registry address sent by this page is ignored.</p>
 
         <div class="row">
           <button id="btn-verify" class="primary" type="button">Verify receipt and commitment</button>

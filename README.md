@@ -17,7 +17,7 @@ SealedVerdict returns the yes or no, a signed proof that a specific model produc
 - **Three synthetic sample documents** ready to click: strong, partially eligible, not eligible. Plus upload or paste for your own text. Samples use invented names, numbers and references only.
 - **One-screen flow**: pick or write a document → graded in a NEAR TEE → grade, reason, token usage, estimated cost and receipt appear on the same page → record the commitment on BNB testnet → get a shareable verifier link.
 - **Shareable verifier link**: the receipt is encoded in the URL fragment (`/#/verify?r=sv1.<base64url>`). Browsers do not send fragments to servers, so the server never stores the receipt or the document. The link opens the public verifier and checks automatically.
-- **Public verifier page**: open a link, or paste a receipt. Result is `VERIFIED`, `MISMATCH`, or `MOCK_NOT_ATTESTED`, with a pass/fail line per check and explorer links to the contract and the register transaction.
+- **Public verifier page**: open a link, or paste a receipt. Result is `VERIFIED`, `NOT_REGISTERED`, `MISMATCH`, or `MOCK_NOT_ATTESTED`, with a pass/fail line per check and explorer links to the contract and the register transaction.
 - **Receipts survive expiry**: NEAR response records expire after 60 minutes; SealedVerdict stores its own receipt with signed text, signature, signer, hashes and commitment.
 - **Honest live behavior**: if live inference fails or times out, the API returns an error (502/504). It never falls back to mock silently. Mock mode only runs when no `NEAR_AI_API_KEY` is configured, and every mock receipt is labeled MOCK and can never verify.
 
@@ -48,7 +48,7 @@ Commitments recorded onchain (all model `z-ai/glm-5.3-flash`, creator `0x5e69210
 Verification evidence:
 
 - `getCommitment` on the testnet contract returns the same commitment hash, grade and model id as the receipts (checked directly with `eth_call`).
-- `POST /api/verify` on the phase-1 receipt returns `VERIFIED`, `onchain.status: MATCH`, `gradeMatches: true`, `modelMatches: true`, 9 checks PASS, `document_hash_matches` SKIPPED (no document supplied).
+- `POST /api/verify` on the phase-1 receipt returns `VERIFIED`, `onchain.status: MATCH`, `gradeMatches: true`, `modelMatches: true`, 10 checks PASS (including `signer_official`), `document_hash_matches` SKIPPED (no document supplied).
 - The public verifier page opened from the shareable link of the grade-A demo receipt shows `VERIFIED`, every check PASS, `Status MATCH`, grade `A`, model `z-ai/glm-5.3-flash`, creator `0x5e692109872C0f2ad4C6575890af5c505e6274ab`, and the register tx `0x163b...8380` with an explorer link. Changing the grade in the URL-encoded receipt to `B` flips the same page to `MISMATCH` with `commitment_recomputed` and `commitment_matches_claim` failing.
 
 ### Live NEAR AI inference
@@ -122,23 +122,47 @@ Offline (no API key, no NEAR call):
 - `signed_text_shape` — signed text matches the format for its kind (bare hex or `0x` hex).
 - `signed_text_model` — for `provider_tee`, signed model equals the receipt model.
 - `signature_valid` — ECDSA via EIP-191 recovery, or Ed25519 against `signingAddress` as public key.
+- `signer_official` — the signer must be on the server's pinned allowlist of official NEAR AI Cloud signers for `z-ai/glm-5.3-flash` (see "Pinned signer" below). A self-signed receipt made with an attacker's own key fails here even when `signature_valid` passes.
 - `response_hash_matches` — receipt response hash equals the hash inside the signed text.
 - `commitment_recomputed` — commitment recomputes from receipt fields (scheme-aware).
 - `document_hash_matches` — if a document is supplied, `sha256(document)` must equal `documentHash`; otherwise reported as SKIPPED. The document is hashed in memory, never echoed, stored, or rendered, and the verifier UI clears the field after checking.
 - `commitment_matches_claim` — recomputed commitment equals the receipt's commitment.
-- Onchain lookup `eth_call getCommitment(commitment)` on chain 97: `MATCH`, `MISMATCH`, `NOT_REGISTERED`, or `SKIPPED` when no registry is configured. `NOT_REGISTERED` and `MISMATCH` produce `MISMATCH`.
+- Onchain lookup `eth_call getCommitment(commitment)` on chain 97, always against the official registry address from server configuration (`contracts/deployments/bsc-testnet.json` or `REGISTRY_ADDRESS`). A `registryAddress` sent in the verify request or typed into a page is ignored. Status: `MATCH`, `MISMATCH`, `NOT_REGISTERED`, or `SKIPPED` when no registry is configured.
 
-`VERIFIED` requires all offline checks to pass and the onchain status not to be `MISMATCH` or `NOT_REGISTERED`. `MOCK_NOT_ATTESTED` is returned for mock receipts. Everything else is `MISMATCH`.
+Verdict rules:
+
+| Condition | Verdict |
+| --- | --- |
+| Mock receipt | `MOCK_NOT_ATTESTED` |
+| Any offline check fails (shape, mode, signature, pinned signer, hashes, commitment) | `MISMATCH` |
+| Offline checks pass, commitment valid, onchain status `NOT_REGISTERED` | `NOT_REGISTERED` |
+| Offline checks pass, onchain status `SKIPPED` (no registry configured) | `MISMATCH` (never `VERIFIED`) |
+| Offline checks pass, onchain status `MATCH` | `VERIFIED` |
+| Offline checks pass, onchain status `MISMATCH` | `MISMATCH` |
+
+`VERIFIED` requires every offline check to pass and an onchain `MATCH` at the official registry. Nothing weaker produces `VERIFIED`.
+
+### Pinned signer
+
+Signature validity alone is not enough: anyone can generate a key pair, sign a fake receipt, and produce a self-consistent commitment. The verifier therefore pins the signer.
+
+- Allowlist file: `backend/src/pinned-signers.mjs`. It holds exactly one entry for `z-ai/glm-5.3-flash`: `provider_tee`, `ed25519`, signer `5a0210f2442c79355784f9de021985429561da5bacc3a4424b01ac52b7e0caff`.
+- Source, verified 2026-12-21 from the public NEAR AI Cloud attestation report: `https://cloud-api.near.ai/v1/attestation/report?model=z-ai/glm-5.3-flash&provider=near&signing_algo=ed25519`. The key is at `model_attestations[].ohttp_attestation.signing_key` (the same ed25519 key is also `model_attestations[].signing_address` in that report). It is the key that signed our live receipts.
+- Other keys from other reports are deliberately not allowlisted: the ECDSA model key `0x3b753b4406613c5e70ae640508632b600424fa0c`, gateway keys, and any other signer. A receipt must match model, signature kind, algorithm and signer key exactly.
+- A self-signed receipt from an attacker key fails `signer_official`. A receipt that claims the official address string but is signed by a different key fails `signature_valid`. Both end in `MISMATCH`.
+- Rotation: refresh the allowlist from the attestation report. Never accept a signer supplied by the receipt or by the request being verified.
 
 ## Trust limits (stated honestly)
 
 - **A fake or altered document is not detected.** The grade reflects only what was submitted to the model.
 - **Not an official credit score or official eligibility decision.** The grade is produced by an AI model.
-- **Offline verification proves the signer signed `signedText`**, and that the receipt fields match the recorded commitment. It does not re-prove the raw request and response bytes against the live NEAR API; the SDK keeps those bytes internal and NEAR records expire after 60 minutes.
+- **A self-made signer is not accepted.** The verifier only accepts the pinned official NEAR signer for `z-ai/glm-5.3-flash` (ed25519 `5a0210f2…caff`). A receipt from an unknown key is `MISMATCH` even if its signature is internally valid. The pin is a static allowlist: if NEAR rotates the model key, the allowlist must be updated from the attestation report, otherwise genuine new receipts fail until then.
+- **The registry contract is fixed by the server.** A `registryAddress` in the verify request is ignored. `VERIFIED` is only returned on an onchain `MATCH` at the official registry (`0xbBC4136Cab2E17f985332b9572056F7F635b11B7`); unregistered receipts are `NOT_REGISTERED`, and an unconfigured registry is never `VERIFIED`.
+- **Offline verification proves the pinned signer signed `signedText`**, and that the receipt fields match the recorded commitment. It does not re-prove the raw request and response bytes against the live NEAR API; the SDK keeps those bytes internal and NEAR records expire after 60 minutes.
 - **The receipt binds the document only through its salted hash.** A verifier who is given the original document can check the hash; without the document, the binding is a hash commitment.
 - **The backend sees the document text in memory during evaluation.** It does not write it to disk, log it, or return it. In MOCK mode nothing leaves the machine.
 - **The onchain creator is the relayer/testnet wallet**, not the TEE signer. The TEE signing key is bound inside the commitment (`signingAddress`), and the register event records the wallet that paid for the transaction.
-- **The encrypted document hash and salt live in the receipt, not onchain.** Keep the receipt private if the document's hash could be guessed.
+- **The document hash and salt live in the receipt, not onchain.** The stored receipt endpoint `GET /api/receipts/:commitment` is disabled (404) unless the server sets `RECEIPT_ACCESS_TOKEN`; with a token it requires `Authorization: Bearer <token>` or `X-Receipt-Token` and returns 403 otherwise. Share receipts through the URL fragment or as a file, not through the server.
 - **MOCK mode is local development only.** It is always labeled, and mock receipts never verify.
 - **Rate limits and size limits are in-memory and per instance.** A single local server is assumed.
 
@@ -159,7 +183,7 @@ Requirements: Node.js 24.22.1 or later (developed on Node 26.15.1) and npm. On W
 ```powershell
 npm install
 npm run test:contracts     # Hardhat: 8 tests
-npm run test:backend       # node:test: 66 tests, live NEAR test runs when a key is present
+npm run test:backend       # node:test: 74 tests, live NEAR test runs when a key is present
 npm start                  # http://127.0.0.1:8787
 ```
 
@@ -170,7 +194,8 @@ Environment (`.env` in the repo root is read at startup, gitignored, never logge
 | `NEAR_AI_API_KEY` | NEAR AI Cloud key. Absent → MOCK mode. `NEARAI_API_KEY` accepted as fallback. |
 | `BSC_TESTNET_RPC_URL` | BSC testnet RPC. Default `https://bsc-testnet-rpc.publicnode.com`; public fallbacks are tried on failure. |
 | `BNB_TESTNET_PRIVATE_KEY` | Testnet-only relayer key for `POST /api/commitments` and contract deployment. Without it the backend returns unsigned calldata. |
-| `REGISTRY_ADDRESS` | Optional override; otherwise read from `contracts/deployments/bsc-testnet.json`. Leave unset or empty to use the deployed testnet registry; the sentinel `__none__` disables it in tests. |
+| `REGISTRY_ADDRESS` | Optional override; otherwise read from `contracts/deployments/bsc-testnet.json`. Leave unset or empty to use the deployed testnet registry; the sentinel `__none__` disables it in tests. Requests cannot override the registry. |
+| `RECEIPT_ACCESS_TOKEN` | Optional server-only token for `GET /api/receipts/:commitment`. Unset means the endpoint is disabled (404). |
 | `PORT` | Default 8787. |
 | `EVAL_TIMEOUT_MS` | Live inference timeout, default 240000 ms. On timeout: HTTP 504, no mock fallback. |
 | `RATE_LIMIT_WINDOW_MS` | Rate limit window, default 60000 ms. |
@@ -194,8 +219,8 @@ No mainnet key and no real funds are used anywhere. Keys stay in the backend pro
 | GET | `/api/samples` | Three synthetic sample documents. |
 | POST | `/api/evaluate` | `{document}` → grade, reason, receipt (with usage and cost), commitment, unsigned register tx. |
 | POST | `/api/commitments` | `{commitment}` → relayer registration on chain 97 with RPC fallback, or `PENDING_RELAYER` with unsigned tx, or `PENDING_DEPLOYMENT`. |
-| POST | `/api/verify` | `{receipt, document?, registryAddress?}` → verdict (`VERIFIED`/`MISMATCH`/`MOCK_NOT_ATTESTED`), per-check results, onchain status, register tx link. |
-| GET | `/api/receipts/:commitment` | Stored receipt (local debugging). |
+| POST | `/api/verify` | `{receipt, document?}` → verdict (`VERIFIED`/`NOT_REGISTERED`/`MISMATCH`/`MOCK_NOT_ATTESTED`), per-check results including `signer_official`, onchain status against the official server registry, register tx link. Any `registryAddress` in the body is ignored. |
+| GET | `/api/receipts/:commitment` | Private. 404 unless `RECEIPT_ACCESS_TOKEN` is set on the server; then requires the matching bearer token or `X-Receipt-Token`, else 403. |
 
 ## Repository layout
 
@@ -241,7 +266,7 @@ BNB Privacy Hackathon track Near/
 ## Tests
 
 - `npm run test:contracts`: 8 passing. Covers register, event, grades A–D, creator = msg.sender, zero hash, invalid grades, empty model, duplicates, unknown lookups.
-- `npm run test:backend`: 66 tests covering commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
+- `npm run test:backend`: 74 tests covering commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
 
 ## Roadmap (not built in this phase)
 

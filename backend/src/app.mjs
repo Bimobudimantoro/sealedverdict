@@ -1,6 +1,7 @@
 // Express app for SealedVerdict backend relay.
 // The relay evaluates a document, keeps the signed receipt, and talks to BNB
 // testnet. It never logs or stores raw documents; only hashes leave this layer.
+import { timingSafeEqual } from "node:crypto";
 import express from "express";
 import {
   MODEL_ID,
@@ -17,6 +18,7 @@ import { defaultStore } from "./store.mjs";
 import { registerOnchain, readOnchainCommitment, buildRegisterTx } from "./chain.mjs";
 import { createRateLimiter } from "./ratelimit.mjs";
 import { SAMPLES } from "./samples.mjs";
+import { PINNED_SIGNERS_SOURCE } from "./pinned-signers.mjs";
 
 const HEX32 = /^0x[0-9a-fA-F]{64}$/;
 const JSON_BODY_LIMIT = "256kb";
@@ -35,6 +37,7 @@ export function createApp({
   store = defaultStore,
   evaluate = evaluateDocument,
   readCommitment = readOnchainCommitment,
+  pinnedSigners = undefined, // defaults to the official pinned allowlist in pinned-signers.mjs
 } = {}) {
   const app = express();
   app.disable("x-powered-by");
@@ -139,7 +142,9 @@ export function createApp({
         return res.status(400).json({ error: "Field 'receipt' must be a JSON object" });
       }
       const document = typeof req.body?.document === "string" && req.body.document.length > 0 ? req.body.document : null;
-      const offline = verifyReceiptOffline(receipt, { documentText: document });
+      const offline = pinnedSigners
+        ? verifyReceiptOffline(receipt, { documentText: document, pinnedSigners })
+        : verifyReceiptOffline(receipt, { documentText: document });
 
       // Recompute commitment independently of the value carried in the receipt.
       let recomputed = null;
@@ -152,11 +157,11 @@ export function createApp({
       const commitmentMatchesClaim = Boolean(recomputed && claimed && recomputed === claimed);
       const lookupHash = recomputed || claimed;
 
-      const envRegistry = getRegistryAddress(env);
-      const registryAddress =
-        typeof req.body?.registryAddress === "string" && /^0x[0-9a-fA-F]{40}$/.test(req.body.registryAddress)
-          ? req.body.registryAddress
-          : envRegistry || null;
+      // The registry address always comes from server configuration. Any
+      // registryAddress sent in the request body is ignored on purpose.
+      const registryAddress = getRegistryAddress(env) || null;
+      const requestedRegistryIgnored =
+        typeof req.body?.registryAddress === "string" && req.body.registryAddress.length > 0 && req.body.registryAddress !== registryAddress;
 
       let onchain = { status: "SKIPPED", detail: "No commitment hash available to look up" };
       if (lookupHash && HEX32.test(lookupHash) && !registryAddress) {
@@ -197,12 +202,15 @@ export function createApp({
         documentHashMatches: document ? offline.checks.find((c) => c.id === "document_hash_matches")?.ok === true : null,
       };
 
-      let verdict = "MISMATCH";
+      // VERIFIED only when every offline check passes AND the official registry
+      // returns MATCH. Missing onchain registration is its own verdict; a skipped
+      // onchain check (no registry configured) can never produce VERIFIED.
+      let verdict;
       if (offline.mode === "mock") verdict = "MOCK_NOT_ATTESTED";
-      else if (!offline.verified) verdict = "MISMATCH";
-      else if (!commitmentMatchesClaim) verdict = "MISMATCH";
-      else if (onchain.status === "MISMATCH" || onchain.status === "NOT_REGISTERED") verdict = "MISMATCH";
-      else verdict = "VERIFIED";
+      else if (!offline.verified || !commitmentMatchesClaim) verdict = "MISMATCH";
+      else if (onchain.status === "NOT_REGISTERED") verdict = "NOT_REGISTERED";
+      else if (onchain.status === "MATCH") verdict = "VERIFIED";
+      else verdict = "MISMATCH";
 
       res.json({
         verdict,
@@ -219,11 +227,17 @@ export function createApp({
         ]),
         commitment: { recomputed, claimed },
         onchain,
+        registrySource: "server-config",
+        requestedRegistryIgnored,
+        pinnedSignersSource: PINNED_SIGNERS_SOURCE,
         attachment,
         notes: [
           "Verifier does not display or store the document. If supplied, it is hashed in memory only.",
           "Mock receipts are labeled MOCK and are never attested TEE inference.",
-          "Offline signature validity proves the signer signed signedText. It does not prove the document is genuine.",
+          "Offline signature validity proves the signer signed signedText. The signer is pinned to the official NEAR signer allowlist for z-ai/glm-5.3-flash; a self-made key is rejected.",
+          "The registry contract address comes from server configuration; any registryAddress sent by the client is ignored.",
+          "VERIFIED requires every offline check to pass and an onchain MATCH at the official registry.",
+          "It does not prove the document is genuine.",
         ],
       });
     } catch (err) {
@@ -231,7 +245,21 @@ export function createApp({
     }
   });
 
+  // Stored receipts include salt and the document hash hint: never public.
+  // Disabled unless RECEIPT_ACCESS_TOKEN is set on the server; with a token,
+  // callers must present it as "Authorization: Bearer <token>" or X-Receipt-Token.
+  // Missing, wrong or unconfigured token is always rejected.
   app.get("/api/receipts/:commitment", (req, res) => {
+    const token = String(env.RECEIPT_ACCESS_TOKEN || "");
+    if (!token) return res.status(404).json({ error: "Not found" });
+    const auth = String(req.headers.authorization || "");
+    const presented = auth.toLowerCase().startsWith("bearer ")
+      ? auth.slice(7).trim()
+      : String(req.headers["x-receipt-token"] || "").trim();
+    const a = Buffer.from(presented, "utf8");
+    const b = Buffer.from(token, "utf8");
+    const ok = a.length === b.length && timingSafeEqual(a, b);
+    if (!ok) return res.status(403).json({ error: "Receipt access token required" });
     const receipt = store.getReceipt(String(req.params.commitment || "").toLowerCase());
     if (!receipt) return res.status(404).json({ error: "Receipt not found" });
     res.json({ receipt });

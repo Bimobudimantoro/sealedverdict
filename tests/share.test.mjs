@@ -53,7 +53,8 @@ test("compactReceipt drops presentation fields and still verifies offline", asyn
   assert.equal(compact.signature, full.signature);
   assert.ok(encodeReceiptFragment(compact).length < encodeReceiptFragment(full).length);
   const roundTripped = decodeReceiptFragment(encodeReceiptFragment(compact));
-  const offline = verifyReceiptOffline(roundTripped);
+  const testPinned = [{ model: full.model, signatureKind: full.signatureKind, signingAlgo: full.signingAlgo, signingAddress: full.signingAddress }];
+  const offline = verifyReceiptOffline(roundTripped, { pinnedSigners: testPinned });
   assert.equal(offline.verified, true, JSON.stringify(offline.checks.filter((c) => !c.ok)));
   const url = buildShareUrl("https://demo.example", full);
   assert.ok(url.includes("#/verify?r=sv1."));
