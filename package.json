@@ -1,0 +1,17 @@
+{
+  "name": "sealedverdict",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SealedVerdict - Prove the verdict. Never expose the evidence. (BNB Privacy Hackathon, NEAR track)",
+  "workspaces": [
+    "backend",
+    "contracts"
+  ],
+  "scripts": {
+    "test": "npm run test:contracts && npm run test:backend",
+    "test:contracts": "npm --workspace contracts test",
+    "test:backend": "npm --workspace backend test",
+    "start": "npm --workspace backend start",
+    "deploy:testnet": "npm --workspace contracts run deploy:testnet"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@sealedverdict/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:testnet": "node scripts/deploy-testnet.mjs"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "ethers": "^6.16.0",
+    "hardhat": "^3.0.0"
+  }
+}

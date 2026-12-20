@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SealedVerdict — Prove the verdict. Never expose the evidence.</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">SV</span>
+      <div>
+        <div class="name">SealedVerdict</div>
+        <div class="tagline">Prove the verdict. Never expose the evidence.</div>
+      </div>
+    </div>
+    <nav aria-label="Main">
+      <a href="#/submit" data-nav="submit">Demo</a>
+      <a href="#/verify" data-nav="verify">Public verifier</a>
+    </nav>
+    <div id="mode-badge" class="badge badge-wait" title="Backend inference mode">checking…</div>
+  </header>
+
+  <main>
+    <section id="screen-submit" class="screen">
+      <h1>Grade a sensitive document without exposing it</h1>
+      <p class="lead">NEAR AI Private Inference runs inside a TEE. You get a grade (A–D), a short reason, and a signed receipt. Only the commitment hash goes onchain.</p>
+
+      <div class="trust">
+        <strong>Trust limits, stated plainly:</strong>
+        <ul>
+          <li>A fake or altered document is not detected. The grade reflects only what you submit.</li>
+          <li>Not an official credit score or official eligibility decision. An AI model produces the grade.</li>
+          <li>Documents are never written to disk by the backend. Only hashes and the signed receipt are kept.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="field-label">Try a synthetic sample <span class="small">(demo data, no real person)</span></div>
+        <div id="sample-row" class="row sample-row"></div>
+
+        <label class="field-label" for="doc-file">Or upload plain text (.txt, .md, .json, .csv)</label>
+        <input id="doc-file" type="file" accept=".txt,.md,.json,.csv,text/plain" />
+        <div class="or">or paste your own</div>
+        <label class="field-label" for="doc-text">Document text</label>
+        <textarea id="doc-text" rows="10" placeholder="Paste the sensitive document here. It stays in this browser tab until you press Evaluate."></textarea>
+        <div class="row">
+          <button id="btn-evaluate" class="primary" type="button">Evaluate in NEAR TEE</button>
+          <button id="btn-clear" class="secondary" type="button">Clear</button>
+          <span id="submit-status" class="status" role="status"></span>
+        </div>
+        <p class="hint">Live mode verifies gateway and model attestation before the prompt and the response signature after it. If live inference fails, you get an error, never a silent mock verdict.</p>
+      </div>
+
+      <div id="result-body" hidden>
+        <div class="verdict-grid">
+          <div class="card grade-card">
+            <div class="field-label">Eligibility grade</div>
+            <div id="res-grade" class="grade">–</div>
+            <div id="res-reason" class="reason"></div>
+          </div>
+          <div class="card">
+            <div class="field-label">Attestation status</div>
+            <div id="res-attestation" class="attestation">–</div>
+            <div id="res-attestation-detail" class="small"></div>
+            <ul class="limits">
+              <li>A fake or altered document is not detected.</li>
+              <li>Not an official credit score or official eligibility decision.</li>
+              <li>MOCK receipts are never attested TEE inference.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field-label">Receipt summary</div>
+          <dl id="res-fields" class="fields"></dl>
+          <div class="row">
+            <button id="btn-download" class="secondary" type="button">Download receipt JSON</button>
+            <button id="btn-go-verify" class="secondary" type="button">Open verifier with this receipt</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field-label">Record commitment on BNB testnet (chainId 97)</div>
+          <dl id="res-chain-fields" class="fields"></dl>
+          <div class="row">
+            <button id="btn-register" class="primary" type="button">Record commitment on BNB testnet</button>
+            <span id="register-status" class="status" role="status"></span>
+          </div>
+          <div id="share-box" class="share-box" hidden>
+            <div class="field-label">Shareable verifier link</div>
+            <input id="share-url" type="text" readonly />
+            <div class="row">
+              <button id="btn-copy-share" class="secondary" type="button">Copy link</button>
+              <a id="share-explorer" class="link" href="#" target="_blank" rel="noreferrer">View register tx on BscScan</a>
+            </div>
+            <p class="hint">The receipt is encoded in the URL fragment. Browsers never send fragments to the server.</p>
+          </div>
+          <p class="hint">Only the commitment hash, grade, model id, timestamp and sender address go onchain. No document, no personal data.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-verify" class="screen">
+      <h1>Public verifier</h1>
+      <p class="lead">Open a shared link or paste a receipt. The verifier checks the signature, the commitment and the onchain record without seeing the document.</p>
+
+      <div class="card">
+        <label class="field-label" for="verify-link">Receipt link from the evidence holder (optional)</label>
+        <input id="verify-link" type="text" placeholder="https://…/#/verify?r=sv1.…" />
+        <div class="row">
+          <button id="btn-load-link" class="secondary" type="button">Load receipt from link</button>
+          <span id="verify-link-status" class="status" role="status"></span>
+        </div>
+
+        <label class="field-label" for="verify-receipt">Receipt JSON (paste or upload)</label>
+        <input id="verify-receipt-file" type="file" accept=".json,application/json" />
+        <textarea id="verify-receipt" rows="6" placeholder='{"version":1,"mode":"live",...}'></textarea>
+
+        <label class="field-label" for="verify-doc">Optional: original document (hashed only, never displayed)</label>
+        <textarea id="verify-doc" rows="3" placeholder="Paste the document to check its sha256 against the receipt. Leave empty to skip."></textarea>
+
+        <label class="field-label" for="verify-registry">Registry address on BNB testnet (optional if the backend has one)</label>
+        <input id="verify-registry" type="text" placeholder="0x… CommitmentRegistry on chainId 97" />
+
+        <div class="row">
+          <button id="btn-verify" class="primary" type="button">Verify receipt and commitment</button>
+          <button id="btn-verify-clear" class="secondary" type="button">Clear</button>
+          <span id="verify-status" class="status" role="status"></span>
+        </div>
+      </div>
+
+      <div id="verify-output" hidden>
+        <div class="card">
+          <div class="field-label">Verdict</div>
+          <div id="verify-verdict" class="verdict-banner">–</div>
+          <div id="verify-summary" class="small"></div>
+        </div>
+        <div class="card">
+          <div class="field-label">Checks</div>
+          <ul id="verify-checks" class="checks"></ul>
+        </div>
+        <div class="card">
+          <div class="field-label">Onchain commitment (BNB testnet)</div>
+          <dl id="verify-onchain" class="fields"></dl>
+        </div>
+        <div class="card">
+          <div class="field-label">Trust limits</div>
+          <ul id="verify-notes" class="limits"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>BNB Privacy Hackathon · NEAR track · BNB testnet chainId 97</span>
+    <span>Not an official credit score. Fake documents are not detected.</span>
+  </footer>
+  <script src="/share.js"></script>
+  <script src="/app.js"></script>
+  <script src="/result.js"></script>
+  <script src="/verify.js"></script>
+</body>
+</html>

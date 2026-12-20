@@ -1,0 +1,255 @@
+# SealedVerdict
+
+**Prove the verdict. Never expose the evidence.**
+
+BNB Privacy Hackathon · NEAR track · live on BNB Smart Chain testnet (chainId 97)
+
+SealedVerdict lets a person prove an eligibility verdict from a sensitive document without showing the document. NEAR AI Private Inference inside a TEE grades the document. Only a grade (A–D), a short reason with no sensitive numbers, and a signed receipt leave the model. The receipt's commitment hash is recorded in a public registry on BNB testnet. A verifier checks the signature and the onchain record without ever seeing the evidence.
+
+## The problem
+
+Eligibility checks (loans, scholarships, aid, rentals) demand original documents. Every party that checks them ends up holding copies of salary slips, IDs, and bank statements. The applicant gives up privacy for a yes or no.
+
+SealedVerdict returns the yes or no, a signed proof that a specific model produced it, and a public commitment that anyone can check. The document stays private.
+
+## What works today
+
+- **Three synthetic sample documents** ready to click: strong, partially eligible, not eligible. Plus upload or paste for your own text. Samples use invented names, numbers and references only.
+- **One-screen flow**: pick or write a document → graded in a NEAR TEE → grade, reason, token usage, estimated cost and receipt appear on the same page → record the commitment on BNB testnet → get a shareable verifier link.
+- **Shareable verifier link**: the receipt is encoded in the URL fragment (`/#/verify?r=sv1.<base64url>`). Browsers do not send fragments to servers, so the server never stores the receipt or the document. The link opens the public verifier and checks automatically.
+- **Public verifier page**: open a link, or paste a receipt. Result is `VERIFIED`, `MISMATCH`, or `MOCK_NOT_ATTESTED`, with a pass/fail line per check and explorer links to the contract and the register transaction.
+- **Receipts survive expiry**: NEAR response records expire after 60 minutes; SealedVerdict stores its own receipt with signed text, signature, signer, hashes and commitment.
+- **Honest live behavior**: if live inference fails or times out, the API returns an error (502/504). It never falls back to mock silently. Mock mode only runs when no `NEAR_AI_API_KEY` is configured, and every mock receipt is labeled MOCK and can never verify.
+
+Deliberately not built in this phase: mode B (secret negotiation boundary) and C (checkout flow).
+
+## Live proof on BNB testnet (chainId 97)
+
+Contract deployed and used with the owner's testnet key. No key is printed, stored in the repo, or sent to the browser.
+
+| Item | Value |
+| --- | --- |
+| Contract | `CommitmentRegistry` at `0xbBC4136Cab2E17f985332b9572056F7F635b11B7` |
+| Contract explorer | https://testnet.bscscan.com/address/0xbBC4136Cab2E17f985332b9572056F7F635b11B7 |
+| Deploy tx | `0xd795b799f3a2ae1da14514d39d6a349854fa58ce261debe7026f4ebbbec99298` (block 149591905, gasUsed 957625) |
+| Deploy explorer | https://testnet.bscscan.com/tx/0xd795b799f3a2ae1da14514d39d6a349854fa58ce261debe7026f4ebbbec99298 |
+| Register tx 1 (grade C) | `0xccb520c359f01f8d20bddee217c16a5f16d320438917aa2728b2ca16289e9531` (block 149592493, gasUsed 163428) |
+| Register tx 1 explorer | https://testnet.bscscan.com/tx/0xccb520c359f01f8d20bddee217c16a5f16d320438917aa2728b2ca16289e9531 |
+| Register tx 2 (grade A) | `0x163b10dc464137cf83f5e67d68e40569bb0c377b5ce6c3afd7c0fef45c208380` (block 149629902, gasUsed 146288) |
+| Register tx 2 explorer | https://testnet.bscscan.com/tx/0x163b10dc464137cf83f5e67d68e40569bb0c377b5ce6c3afd7c0fef45c208380 |
+| `totalCommitments()` | `3` |
+
+Commitments recorded onchain (all model `z-ai/glm-5.3-flash`, creator `0x5e692109872C0f2ad4C6575890af5c505e6274ab`):
+
+- `0xa63d95d820599303109c4798f1ef04490d465ffb6def3e5d12fe2fb661e82e16` — grade `A` — live demo receipt (strong sample, `provider_tee`)
+- `0xd461b2e33cb93a8b9eafba62e72582410887f4a540dda45b24e82a2bf851f380` — grade `A` — live demo receipt (`provider_tee`)
+- `0x0a95746ab62dfc1ad2e43842caa683f6159dfd68388f8c4458c3192e252b75e0` — grade `C` — live receipt from the phase 1 smoke test (`provider_tee`)
+
+Verification evidence:
+
+- `getCommitment` on the testnet contract returns the same commitment hash, grade and model id as the receipts (checked directly with `eth_call`).
+- `POST /api/verify` on the phase-1 receipt returns `VERIFIED`, `onchain.status: MATCH`, `gradeMatches: true`, `modelMatches: true`, 9 checks PASS, `document_hash_matches` SKIPPED (no document supplied).
+- The public verifier page opened from the shareable link of the grade-A demo receipt shows `VERIFIED`, every check PASS, `Status MATCH`, grade `A`, model `z-ai/glm-5.3-flash`, creator `0x5e692109872C0f2ad4C6575890af5c505e6274ab`, and the register tx `0x163b...8380` with an explorer link. Changing the grade in the URL-encoded receipt to `B` flips the same page to `MISMATCH` with `commitment_recomputed` and `commitment_matches_claim` failing.
+
+### Live NEAR AI inference
+
+- Endpoint `https://cloud-api.near.ai/v1`, model `z-ai/glm-5.3-flash`, E2EE Chat Completions through `@nearai/inference-sdk` 0.5.0.
+- The SDK verifies gateway and model attestation before the prompt; `verifyResponse()` verifies the signed response after it.
+- Real receipts came back with `signatureKind: "provider_tee"`, `signingAlgo: "ed25519"`, signing address `5a0210f2442c79355784f9de021985429561da5bacc3a4424b01ac52b7e0caff`. That is the strongest proof kind: the model-side TEE signer signed `<model>:<request_hash>:<response_hash>`.
+- `max_tokens: 1500`. Reasoning tokens consume roughly 500 tokens per call, so a 300–400 cap truncates the JSON answer and is never used.
+- The JSON verdict is parsed strictly: `grade` must be exactly `A`, `B`, `C`, or `D`. Any digit in the reason, or any numeric token from the document, replaces the reason with a fixed generic sentence for that grade (`redactionApplied: true`).
+- Token usage and an estimated cost ($0.08 per 1M prompt tokens, $0.50 per 1M completion tokens) are stored in the receipt and shown in the UI.
+
+## How it works
+
+```
+Browser (3 screens in one page)          Relay (Node + Express)                 NEAR AI Cloud           BNB testnet 97
+─────────────────────────────────        ──────────────────────────────         ──────────────          ──────────────
+pick sample / paste document  ───────▶  POST /api/evaluate
+  document stays in memory only           SDK attestation + E2EE  ─────────────▶ TEE model
+                                           verifyResponse()
+                                           strict JSON grade + reason
+                                           receipt (signedText, signature,
+                                           signer, hashes, usage, cost, salt)
+  ◀──────────────────────────────────     grade, reason, usage, cost, receipt
+click "Record commitment"     ───────▶  POST /api/commitments
+                                           registerCommitment(hash,grade,model) ─────────────────────▶ CommitmentRegistry
+  ◀──────────────────────────────────     tx hash, block, gas, explorer link
+shareable link (#/verify?r=sv1.…) ─────▶ public verifier (browser decodes fragment)
+                                           POST /api/verify: offline signature +  ◀──────────────────── eth_call getCommitment
+                                           commitment recompute + onchain lookup
+  ◀──────────────────────────────────     VERIFIED / MISMATCH + per-check detail
+```
+
+### Commitment
+
+```
+commitment = keccak256(abi.encode(
+  bytes32 documentHash,   // sha256(exact UTF-8 bytes of the document)
+  string  grade,          // "A" | "B" | "C" | "D"
+  string  modelId,        // "z-ai/glm-5.3-flash"
+  string  completionId,
+  bytes32 responseHash,   // response hash from the signed payload (mock: sha256(content))
+  string  signatureKind,  // "provider_tee" | "gateway" | "mock"
+  string  signingAddress,
+  string  signingAlgo,
+  bytes32 salt,           // random 32 bytes, blocks guessing the document hash from the chain
+  string  reason          // scheme sv2 only
+))
+```
+
+Receipts built by the current code use scheme `sv2`, which also binds the reason. Receipts from phase 1 and 2 have no `scheme` field and are verified with the original scheme (`sv1`, without the reason). The two onchain commitments from phase 2 (`0x0a95…`) and the earlier demo (`0xd461…`) are `sv1`; the newest (`0xa63d…`) is `sv2`.
+
+Onchain storage holds only: commitment hash, grade, model id, timestamp, sender address. No document, no document hash, no salt, no personal data.
+
+### Contract
+
+`contracts/contracts/CommitmentRegistry.sol` — ownerless, permissionless:
+
+- `registerCommitment(bytes32 commitmentHash, string grade, string modelId)` — grade must be `A`, `B`, `C`, or `D`; model id non-empty; hash non-zero; no duplicates. Stores `{commitmentHash, grade, modelId, timestamp: block.timestamp, creator: msg.sender}`.
+- Emits `CommitmentRegistered(commitmentHash indexed, creator indexed, grade, modelId, timestamp)`.
+- Views: `getCommitment(bytes32)`, `isRegistered(bytes32)`, `totalCommitments()`.
+
+Deploy is testnet-only in code: `contracts/scripts/deploy-testnet.mjs` refuses any chainId other than 97 and writes `contracts/deployments/bsc-testnet.json`.
+
+### Verifier checks
+
+Offline (no API key, no NEAR call):
+
+- `receipt_shape` — required fields exist.
+- `mode_live` — MOCK receipts fail here.
+- `signature_kind` — only `provider_tee` or `gateway`.
+- `signed_text_shape` — signed text matches the format for its kind (bare hex or `0x` hex).
+- `signed_text_model` — for `provider_tee`, signed model equals the receipt model.
+- `signature_valid` — ECDSA via EIP-191 recovery, or Ed25519 against `signingAddress` as public key.
+- `response_hash_matches` — receipt response hash equals the hash inside the signed text.
+- `commitment_recomputed` — commitment recomputes from receipt fields (scheme-aware).
+- `document_hash_matches` — if a document is supplied, `sha256(document)` must equal `documentHash`; otherwise reported as SKIPPED. The document is hashed in memory, never echoed, stored, or rendered, and the verifier UI clears the field after checking.
+- `commitment_matches_claim` — recomputed commitment equals the receipt's commitment.
+- Onchain lookup `eth_call getCommitment(commitment)` on chain 97: `MATCH`, `MISMATCH`, `NOT_REGISTERED`, or `SKIPPED` when no registry is configured. `NOT_REGISTERED` and `MISMATCH` produce `MISMATCH`.
+
+`VERIFIED` requires all offline checks to pass and the onchain status not to be `MISMATCH` or `NOT_REGISTERED`. `MOCK_NOT_ATTESTED` is returned for mock receipts. Everything else is `MISMATCH`.
+
+## Trust limits (stated honestly)
+
+- **A fake or altered document is not detected.** The grade reflects only what was submitted to the model.
+- **Not an official credit score or official eligibility decision.** The grade is produced by an AI model.
+- **Offline verification proves the signer signed `signedText`**, and that the receipt fields match the recorded commitment. It does not re-prove the raw request and response bytes against the live NEAR API; the SDK keeps those bytes internal and NEAR records expire after 60 minutes.
+- **The receipt binds the document only through its salted hash.** A verifier who is given the original document can check the hash; without the document, the binding is a hash commitment.
+- **The backend sees the document text in memory during evaluation.** It does not write it to disk, log it, or return it. In MOCK mode nothing leaves the machine.
+- **The onchain creator is the relayer/testnet wallet**, not the TEE signer. The TEE signing key is bound inside the commitment (`signingAddress`), and the register event records the wallet that paid for the transaction.
+- **The encrypted document hash and salt live in the receipt, not onchain.** Keep the receipt private if the document's hash could be guessed.
+- **MOCK mode is local development only.** It is always labeled, and mock receipts never verify.
+- **Rate limits and size limits are in-memory and per instance.** A single local server is assumed.
+
+## Demo walkthrough
+
+1. `npm start` and open http://127.0.0.1:8787.
+2. The header badge shows `LIVE · NEAR TEE` when `.env` has a NEAR key, `MOCK · no API key` otherwise.
+3. Click **Strong eligibility** (or **Partially eligible**, **Not eligible**), then **Evaluate in NEAR TEE**. A live call takes roughly 20–70 seconds while attestation and signature verification run.
+4. Read the grade, reason, token usage, estimated cost and receipt summary on the same screen.
+5. Click **Record commitment on BNB testnet**. The register tx, block and gas appear; a shareable verifier link appears.
+6. Open the link in a new tab: the public verifier decodes the receipt from the URL fragment and shows `VERIFIED` with per-check results, `MATCH`, the register tx and explorer links.
+7. Edit one character of the grade in the pasted receipt and press verify again: it becomes `MISMATCH`.
+
+## Run locally
+
+Requirements: Node.js 24.22.1 or later (developed on Node 26.15.1) and npm. On Windows PowerShell with script execution disabled, use `npm.cmd` or `cmd /c "npm ..."`.
+
+```powershell
+npm install
+npm run test:contracts     # Hardhat: 8 tests
+npm run test:backend       # node:test: 66 tests, live NEAR test runs when a key is present
+npm start                  # http://127.0.0.1:8787
+```
+
+Environment (`.env` in the repo root is read at startup, gitignored, never logged, never overrides variables already set in the process):
+
+| Variable | Purpose |
+| --- | --- |
+| `NEAR_AI_API_KEY` | NEAR AI Cloud key. Absent → MOCK mode. `NEARAI_API_KEY` accepted as fallback. |
+| `BSC_TESTNET_RPC_URL` | BSC testnet RPC. Default `https://bsc-testnet-rpc.publicnode.com`; public fallbacks are tried on failure. |
+| `BNB_TESTNET_PRIVATE_KEY` | Testnet-only relayer key for `POST /api/commitments` and contract deployment. Without it the backend returns unsigned calldata. |
+| `REGISTRY_ADDRESS` | Optional override; otherwise read from `contracts/deployments/bsc-testnet.json`. Leave unset or empty to use the deployed testnet registry; the sentinel `__none__` disables it in tests. |
+| `PORT` | Default 8787. |
+| `EVAL_TIMEOUT_MS` | Live inference timeout, default 240000 ms. On timeout: HTTP 504, no mock fallback. |
+| `RATE_LIMIT_WINDOW_MS` | Rate limit window, default 60000 ms. |
+| `RATE_LIMIT_EVAL_MAX` / `RATE_LIMIT_COMMIT_MAX` / `RATE_LIMIT_VERIFY_MAX` | Per-IP requests per window: 10 / 10 / 60. |
+
+No mainnet key and no real funds are used anywhere. Keys stay in the backend process and never reach the browser.
+
+### Backend hardening
+
+- **Rate limit per IP**: in-memory fixed window on `POST /api/evaluate`, `POST /api/commitments`, `POST /api/verify`, separate buckets. Returns 429 with `code: RATE_LIMITED`, `Retry-After`, and `RateLimit-*` headers. `X-Forwarded-For` is ignored (no trust proxy), so the limit cannot be spoofed around.
+- **Document size**: max 200,000 characters (HTTP 413), JSON body max 256 KB (HTTP 413, `BODY_TOO_LARGE`).
+- **Timeout**: live evaluation is wrapped in a hard deadline. On expiry the API returns 504 `LIVE_TIMEOUT` with a clear message and `live: true`.
+- **No silent mock fallback**: when a NEAR key is configured, every failure returns 502/504. Mock is only chosen when no key exists, and mock receipts are labeled MOCK and rejected by the verifier.
+- **Secrets**: the API key is read only by the backend; error messages redact it; no endpoint returns it.
+
+### API summary
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | mode (`live`/`mock`), model, chain config, relayer flag. |
+| GET | `/api/samples` | Three synthetic sample documents. |
+| POST | `/api/evaluate` | `{document}` → grade, reason, receipt (with usage and cost), commitment, unsigned register tx. |
+| POST | `/api/commitments` | `{commitment}` → relayer registration on chain 97 with RPC fallback, or `PENDING_RELAYER` with unsigned tx, or `PENDING_DEPLOYMENT`. |
+| POST | `/api/verify` | `{receipt, document?, registryAddress?}` → verdict (`VERIFIED`/`MISMATCH`/`MOCK_NOT_ATTESTED`), per-check results, onchain status, register tx link. |
+| GET | `/api/receipts/:commitment` | Stored receipt (local debugging). |
+
+## Repository layout
+
+```
+BNB Privacy Hackathon track Near/
+  package.json / package-lock.json        npm workspaces root (backend, contracts)
+  .env.example                            env names, no real values
+  frontend/
+    index.html                            single-page demo + public verifier
+    styles.css
+    app.js                                routing, mode badge, samples, evaluate
+    result.js                             grade, usage, cost, receipt, register, share link
+    verify.js                             public verifier: link decode, auto-verify, checks
+    share.js                              base64url receipt fragment encode/decode (browser)
+  backend/
+    src/config.mjs                        env, constants, prices, .env loader
+    src/prompt.mjs                        eligibility prompt, strict JSON parser, number redaction
+    src/commitment.mjs                    hashing, sv1/sv2 commitment encoding, signed-text parser
+    src/receipt.mjs                       receipt builder, SDK result normalization, mock receipt
+    src/receipt-verify.mjs                offline checks
+    src/evaluator.mjs                     live TEE call, timeout, mock, usage capture
+    src/ratelimit.mjs                     per-IP rate limiter
+    src/samples.mjs                       synthetic sample documents
+    src/share.mjs                         receipt link encode/decode + compact link receipt
+    src/store.mjs                         JSON file store (receipts, registrations)
+    src/chain.mjs                         BSC testnet 97 registry read + relayer write with RPC fallback
+    src/app.mjs                           Express routes and hardening
+    src/server.mjs                        local server on 127.0.0.1:8787
+    scripts/live-smoke.mjs                live NEAR smoke test (prints PENDING without key)
+  contracts/
+    contracts/CommitmentRegistry.sol
+    test/CommitmentRegistry.ts
+    hardhat.config.ts
+    scripts/deploy-testnet.mjs            chain 97 only
+    scripts/local-proof.mjs               local EDR proof, not testnet
+    deployments/bsc-testnet.json          deployed address + deploy tx record
+  tests/
+    commitment.test.mjs   prompt.test.mjs   receipt.test.mjs   api.test.mjs
+    hardening.test.mjs    share.test.mjs    config.test.mjs   live.pending.test.mjs
+    helpers.mjs
+```
+
+## Tests
+
+- `npm run test:contracts`: 8 passing. Covers register, event, grades A–D, creator = msg.sender, zero hash, invalid grades, empty model, duplicates, unknown lookups.
+- `npm run test:backend`: 66 tests covering commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
+
+## Roadmap (not built in this phase)
+
+- Mode B: secret negotiation boundary.
+- C: checkout flow.
+
+## Honest status
+
+- Live NEAR TEE inference: working, `provider_tee` receipts verified offline.
+- BNB testnet contract: deployed at `0xbBC4136Cab2E17f985332b9572056F7F635b11B7`; three commitments recorded; lookup and verifier page show `MATCH`/`VERIFIED`.
+- Free public testnet RPCs occasionally answer `txpool is full` or fail fee discovery. The backend pins a 1 gwei legacy gas price, retries across public RPCs, and checks `isRegistered` before sending so a landed transaction is never sent twice.

@@ -1,0 +1,8 @@
+node_modules/
+.env
+backend/data/
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/types/
+*.log

@@ -1,0 +1,12 @@
+{
+  "chainId": 97,
+  "network": "bsc-testnet",
+  "contract": "CommitmentRegistry",
+  "address": "0xbBC4136Cab2E17f985332b9572056F7F635b11B7",
+  "deployer": "0x5e692109872C0f2ad4C6575890af5c505e6274ab",
+  "transactionHash": "0xd795b799f3a2ae1da14514d39d6a349854fa58ce261debe7026f4ebbbec99298",
+  "blockNumber": 149591905,
+  "gasUsed": "957625",
+  "effectiveGasPriceWei": "100000000",
+  "deployedAt": "2026-12-20T14:21:17.133Z"
+}
