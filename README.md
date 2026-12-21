@@ -1,29 +1,57 @@
-﻿# SealedVerdict
+# SealedVerdict
 
 <img src="frontend/assets/sealedverdict-logo.png" alt="SealedVerdict logo" width="120" height="120" />
 
-**Prove the verdict. Never expose the evidence.**
+## Prove the verdict. Never expose the evidence.
 
-BNB Privacy Hackathon Â· NEAR track Â· live on BNB Smart Chain testnet (chainId 97)
+![BNB Privacy Hackathon](https://img.shields.io/badge/BNB_Privacy_Hackathon-NEAR_track-2f6bff) ![Live demo](https://img.shields.io/badge/demo-live-3fae72) ![BNB testnet](https://img.shields.io/badge/BNB_testnet-chain_97-d9a514) ![Tests](https://img.shields.io/badge/tests-89_backend_%2B_8_contracts-3fae72)
 
-SealedVerdict lets a person prove an eligibility verdict from a sensitive document without showing the document. NEAR AI Private Inference inside a TEE grades the document. Only a grade (Aâ€“D), a short reason with no sensitive numbers, and a signed receipt leave the model. The receipt's commitment hash is recorded in a public registry on BNB testnet. A verifier checks the signature and the onchain record without ever seeing the evidence.
+**[Try the live demo](https://sealedverdict.onrender.com/)** · **[Open the public verifier](https://sealedverdict.onrender.com/#/verify)** · **[CommitmentRegistry on BscScan](https://testnet.bscscan.com/address/0xbBC4136Cab2E17f985332b9572056F7F635b11B7)**
 
-## The problem
+![How SealedVerdict works](frontend/assets/architecture.svg)
 
-Eligibility checks (loans, scholarships, aid, rentals) demand original documents. Every party that checks them ends up holding copies of salary slips, IDs, and bank statements. The applicant gives up privacy for a yes or no.
+> Proving you qualify should not mean handing over your salary slip, your ID, and your bank statement. SealedVerdict returns the verdict and a signed proof, while the document itself stays sealed.
 
-SealedVerdict returns the yes or no, a signed proof that a specific model produced it, and a public commitment that anyone can check. The document stays private.
+## The five exhibits
 
-## What works today
+| Exhibit | What happens | What leaves |
+| --- | --- | --- |
+| **01 · Sealed document** | You pick a sample or paste a sensitive document | Nothing yet |
+| **02 · NEAR TEE** | `z-ai/glm-5.3-flash` grades it inside NEAR AI Private Inference | Grade A to D, short reason |
+| **03 · Grade + receipt** | The TEE signs the verdict, `provider_tee`, ed25519 | Signed receipt, usage, cost |
+| **04 · Commitment on BNB** | Only a hash commitment is recorded on BNB testnet | Hash, grade, model, timestamp |
+| **05 · Public verifier** | Anyone checks 11 checks plus the on-chain record | `VERIFIED` or `MISMATCH` |
 
-- **Three synthetic sample documents** ready to click: strong, partially eligible, not eligible. Plus upload or paste for your own text. Samples use invented names, numbers and references only.
-- **One-screen flow**: pick or write a document â†’ graded in a NEAR TEE â†’ grade, reason, token usage, estimated cost and receipt appear on the same page â†’ record the commitment on BNB testnet â†’ get a shareable verifier link.
-- **Shareable verifier link**: the receipt is encoded in the URL fragment (`/#/verify?r=sv1.<base64url>`). Browsers do not send fragments to servers, so the server never stores the receipt or the document. The link opens the public verifier and checks automatically.
-- **Public verifier page**: open a link, or paste a receipt. Result is `VERIFIED`, `NOT_REGISTERED`, `MISMATCH`, or `MOCK_NOT_ATTESTED`, with a pass/fail line per check and explorer links to the contract and the register transaction.
-- **Receipts survive expiry**: NEAR response records expire after 60 minutes; SealedVerdict stores its own receipt with signed text, signature, signer, hashes and commitment.
-- **Honest live behavior**: if live inference fails or times out, the API returns an error (502/504). It never falls back to mock silently. Mock mode only runs when no `NEAR_AI_API_KEY` is configured, and every mock receipt is labeled MOCK and can never verify.
+## Why it is hard to fake
 
-Deliberately not built in this phase: mode B (secret negotiation boundary) and C (checkout flow).
+- **Pinned official signer.** A receipt signed by your own key fails `signer_official`, even if its signature is internally valid.
+- **Tamper-evident.** Change one character of the grade and the commitment no longer recomputes. Verdict: `MISMATCH`.
+- **Honest states.** Unregistered is `NOT_REGISTERED`, mock is `MOCK_NOT_ATTESTED`, and `VERIFIED` requires an on-chain `MATCH` at the official registry. Nothing weaker passes.
+- **No silent fallback.** If live inference fails, the API errors. It never quietly downgrades to mock.
+- **Cheap enough to use.** One live verdict costs about **0.0002 USD** in inference.
+
+## Try it in one minute
+
+1. Open the [live demo](https://sealedverdict.onrender.com/).
+2. Click **Strong eligibility**, then **Evaluate in NEAR TEE**.
+3. Read the grade and receipt, then **Record commitment on BNB testnet**.
+4. Open the shareable verifier link. It decodes in your browser and checks automatically.
+5. Edit the grade in the receipt and verify again. Watch it fail.
+
+## Trust limits, stated plainly
+
+| SealedVerdict proves | SealedVerdict does not prove |
+| --- | --- |
+| The pinned NEAR TEE signer signed this verdict | That the source document was genuine |
+| The receipt matches the on-chain commitment | An official credit score or eligibility decision |
+| The document hash binding, if you hold the document | Anything about a document you cannot produce |
+
+The backend sees document text in memory during evaluation. It does not write it to disk, log it, or return it. No document, document hash, salt, or personal data ever goes on chain.
+
+## Roadmap
+
+- **Mode B:** secret negotiation boundary, same attested judgment engine.
+- **Mode C:** private merchant checkout, roadmap only.
 
 ## Live proof on BNB testnet (chainId 97)
 

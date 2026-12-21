@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+<rect width="1280" height="360" fill="#08090b"/>
+<g stroke="#23262e"><path d="M0 60H1280M0 120H1280M0 180H1280M0 240H1280M0 300H1280M160 0V360M320 0V360M480 0V360M640 0V360M800 0V360M960 0V360M1120 0V360"/></g>
+<g font-family="monospace" font-size="17" fill="#9aa3b2"><text x="60" y="55">EXHIBIT 01</text><text x="310" y="55">EXHIBIT 02</text><text x="560" y="55">EXHIBIT 03</text><text x="810" y="55" fill="#d9a514">EXHIBIT 04</text><text x="1060" y="55">EXHIBIT 05</text></g>
+<g font-family="Georgia,serif" font-size="30" fill="#ece9df"><text x="60" y="100">Sealed</text><text x="60" y="138">document</text><text x="310" y="100">NEAR TEE</text><text x="560" y="100">Grade +</text><text x="560" y="138">receipt</text><text x="810" y="100">Commitment</text><text x="810" y="138">on BNB</text><text x="1060" y="100">Public</text><text x="1060" y="138">verifier</text></g>
+<g font-family="sans-serif" font-size="19" fill="#c8cdd7"><text x="60" y="185">Stays private</text><text x="310" y="185">Private inference</text><text x="560" y="185">provider_tee signed</text><text x="810" y="185">Hash only</text><text x="1060" y="185">Anyone checks</text></g>
+<g stroke="#2f6bff" stroke-width="3" fill="none"><path d="M225 230h60M475 230h60M725 230h60M975 230h60"/></g>
+<g fill="#2f6bff"><path d="M285 230l-14-8v16zM535 230l-14-8v16zM785 230l-14-8v16zM1035 230l-14-8v16z"/></g>
+<g font-family="monospace" font-size="18" fill="#ece9df"><text x="60" y="300">FILE</text><text x="310" y="300">ENCLAVE</text><text x="560" y="300">PROOF</text><text x="810" y="300" fill="#d9a514">CHAIN 97</text><text x="1060" y="300">VERIFIED</text></g>
+</svg>
