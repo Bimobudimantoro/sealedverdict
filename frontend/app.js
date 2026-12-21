@@ -15,7 +15,12 @@ function esc(s) {
 function fillDl(node, pairs) {
   node.innerHTML = pairs
     .filter(([, v]) => v !== undefined && v !== null && v !== "")
-    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)
+    .map(([k, v]) => {
+      if (v && typeof v === "object" && typeof v.href === "string" && /^https:\/\//i.test(v.href)) {
+        return `<dt>${esc(k)}</dt><dd><a href="${esc(v.href)}" target="_blank" rel="noreferrer">${esc(v.label || v.href)}</a></dd>`;
+      }
+      return `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`;
+    })
     .join("");
 }
 
@@ -48,6 +53,43 @@ async function api(path, body) {
     throw err;
   }
   return data;
+}
+
+// Honest progress panel: the backend performs these stages inside one request
+// and returns nothing until the TEE response arrives. While waiting, every
+// stage is labeled "waiting"; stages become "done" only on a real response.
+const STAGES = ["encrypt", "attest", "grade", "sign"];
+function setProgressStates(states) {
+  const box = $("eval-progress");
+  if (!box) return;
+  box.hidden = false;
+  box.querySelectorAll(".progress-steps li").forEach((li) => {
+    const st = states[li.dataset.stage] || "waiting";
+    li.className = st;
+    li.querySelector(".p-state").textContent = st;
+  });
+  const head = box.querySelector(".progress-title");
+  if (head) head.textContent = states.encrypt === "done" ? "Response received from the NEAR TEE." : "Waiting for the NEAR TEE response…";
+  const sp = box.querySelector(".spinner");
+  if (sp) sp.hidden = states.encrypt === "done" || states.encrypt === "failed";
+  if (states.encrypt === "failed") {
+    const h = box.querySelector(".progress-title");
+    if (h) h.textContent = "No TEE response. No stage completed.";
+  }
+}
+function resetProgress(show) {
+  const box = $("eval-progress");
+  if (!box) return;
+  box.hidden = !show;
+  setProgressStates({});
+}
+function revealSeal() {
+  const card = $("grade-card");
+  if (!card) return;
+  card.classList.remove("revealed");
+  // Force a reflow so the reveal animation replays for each new result.
+  void card.offsetWidth;
+  card.classList.add("revealed");
 }
 
 function parseHash() {
@@ -83,7 +125,9 @@ async function loadHealth() {
     const h = await api("/api/health");
     SV.health = h;
     if (h.mode === "live") {
-      badge.textContent = "LIVE · NEAR TEE";
+      // Official NEAR AI tile-color mark (near.ai/brand) beside the live badge text.
+      badge.innerHTML =
+        '<img class="badge-logo" src="/assets/near-tile-color.svg" alt="NEAR AI" width="18" height="18" />LIVE · NEAR TEE';
       badge.className = "badge badge-live";
     } else {
       badge.textContent = "MOCK · no API key";
@@ -139,6 +183,7 @@ $("btn-clear").addEventListener("click", () => {
     // optional storage
   }
   document.querySelectorAll("[data-sample]").forEach((b) => b.classList.remove("selected"));
+  resetProgress(false);
   if (typeof renderResult === "function") renderResult();
   setStatus($("submit-status"), "Cleared");
 });
@@ -150,6 +195,7 @@ $("btn-evaluate").addEventListener("click", async () => {
   if (documentText.length > 200000) return setStatus(status, "Document too large: max 200,000 characters.", "err");
   const btn = $("btn-evaluate");
   btn.disabled = true;
+  resetProgress(true);
   setStatus(status, "Evaluating in NEAR TEE… attestation is verified before the prompt and the response signature after it.");
   try {
     const out = await api("/api/evaluate", { document: documentText });
@@ -160,10 +206,13 @@ $("btn-evaluate").addEventListener("click", async () => {
     } catch {
       // session storage is optional
     }
+    setProgressStates({ encrypt: "done", attest: "done", grade: "done", sign: "done" });
     setStatus(status, out.mode === "live" ? "Done: live TEE verdict." : "Done: MOCK verdict (no NEAR_AI_API_KEY configured).", "ok");
     if (typeof renderResult === "function") renderResult();
+    if (out.mode === "live") revealSeal();
     $("result-body").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
+    setProgressStates({ encrypt: "failed", attest: "waiting", grade: "waiting", sign: "waiting" });
     const prefix = err.status === 429 ? "Rate limited: " : err.status === 504 ? "Timed out: " : "Error: ";
     setStatus(status, prefix + err.message, "err");
   } finally {

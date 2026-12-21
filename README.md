@@ -223,6 +223,16 @@ No mainnet key and no real funds are used anywhere. Keys stay in the backend pro
 | POST | `/api/verify` | `{receipt, document?}` → verdict (`VERIFIED`/`NOT_REGISTERED`/`MISMATCH`/`MOCK_NOT_ATTESTED`), per-check results including `signer_official`, onchain status against the official server registry, register tx link. Any `registryAddress` in the body is ignored. |
 | GET | `/api/receipts/:commitment` | Private. 404 unless `RECEIPT_ACCESS_TOKEN` is set on the server; then requires the matching bearer token or `X-Receipt-Token`, else 403. |
 
+## Frontend and brand assets
+
+- **Palette**: deep NEAR-style black-blue is dominant. BNB gold appears only on onchain elements: the commitment cell, the "recorded on BNB" moment, the register button, BscScan links and the BNB Chain mark. Grade colors: A green, B blue, C yellow, D red.
+- **Hero**: headline "Prove the verdict. Never expose the evidence.", one-sentence subtitle, and an animated pipeline centered on a large sealed document: sealed document → NEAR TEE → grade + reason → commitment on BNB → verifier. Horizontal on desktop, vertical on mobile. Pure CSS/SVG animation, no animation library. `prefers-reduced-motion: reduce` disables the motion.
+- **Grade moment**: the seal opens (CSS halves fade apart) only when a live result arrives; the grade letter appears large in its grade color with the reason, token usage and estimated cost.
+- **Honest progress**: while the TEE request is in flight, four stages (encrypting, attestation, grading in the TEE, signing the receipt) are shown as **waiting**. The backend runs them inside one request and reports nothing until the response arrives, so no stage is ever marked done before the real response. On success all four become done; on failure none is claimed done.
+- **Receipt certificate**: grade, model, official signature kind and pinned signer, commitment hash, register tx and a copy button for the verifier link. The raw receipt JSON and all fields stay available under "Technical view".
+- **Verifier**: checks light up one by one (CSS stagger), then the large verdict appears as `VERIFIED` (green), `NOT_REGISTERED` (yellow) or `MISMATCH` (red), with BscScan links for the contract and the register tx.
+- **Brand marks**: `frontend/assets/near-tile-color.svg` comes from the NEAR AI brand page (`https://near.ai/brand`, asset `tile-color.svg`, blue tile with white mark). `frontend/assets/bnb-chain-mark-gold.svg` comes from the BNB Chain brand guidelines (`https://www.bnbchain.org/en/brand-guidelines`, asset `BNB Chain_Symbol_Yellow.svg`, `#F0B90B`). Both files are stored locally and served from `/assets/`, unmodified in shape and color, scaled proportionally, with no hotlinks. They identify the NEAR TEE and BNB Chain elements only; SealedVerdict's own mark is not designed in this phase. All logos remain trademarks of their owners.
+
 ## Deploy (Render)
 
 The backend is a single Node web service that also serves the frontend; no separate build step or static site is needed.
@@ -264,6 +274,8 @@ BNB Privacy Hackathon track Near/
     result.js                             grade, usage, cost, receipt, register, share link
     verify.js                             public verifier: link decode, auto-verify, checks
     share.js                              base64url receipt fragment encode/decode (browser)
+    assets/near-tile-color.svg            official NEAR AI tile-color mark, unmodified (near.ai/brand)
+    assets/bnb-chain-mark-gold.svg        official BNB Chain symbol, yellow/gold mark, unmodified (bnbchain.org brand guidelines)
   backend/
     src/config.mjs                        env, constants, prices, .env loader
     src/prompt.mjs                        eligibility prompt, strict JSON parser, number redaction
@@ -295,7 +307,7 @@ BNB Privacy Hackathon track Near/
 ## Tests
 
 - `npm run test:contracts`: 8 passing. Covers register, event, grades A–D, creator = msg.sender, zero hash, invalid grades, empty model, duplicates, unknown lookups.
-- `npm run test:backend`: 79 tests covering host/port binding (local `127.0.0.1:8787`, hosting `PORT` → `0.0.0.0`, explicit `HOST` wins), Node engine pin, commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (pinned signer, Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
+- `npm run test:backend`: 79 tests covering host/port binding (local `127.0.0.1:8787`, hosting `PORT` → `0.0.0.0`, explicit `HOST` wins), Node engine pin, static frontend including the local official NEAR and BNB Chain logo assets, commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (pinned signer, Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
 
 ## Roadmap (not built in this phase)
 

@@ -1,4 +1,11 @@
-// SealedVerdict frontend: result and onchain registration on the single demo screen.
+// SealedVerdict frontend: result certificate, grade moment and onchain registration.
+const GRADE_NOTES = {
+  A: "Strong fit for the stated criteria",
+  B: "Good fit, minor gaps",
+  C: "Partial fit, clear gaps",
+  D: "Weak fit, major gaps",
+};
+
 function renderResult() {
   if (!SV.last) {
     try {
@@ -18,10 +25,27 @@ function renderResult() {
   }
   body.hidden = false;
   const r = SV.last.receipt;
+  const grade = String(r.grade || "").toUpperCase();
 
+  // Grade moment
+  const card = $("grade-card");
+  card.dataset.grade = grade;
   $("res-grade").textContent = r.grade;
+  $("res-grade").dataset.grade = grade;
+  $("res-grade-label").textContent = GRADE_NOTES[grade] || "";
   $("res-reason").textContent = r.reason;
+  const usageText = r.usage
+    ? `${r.usage.prompt_tokens} prompt + ${r.usage.completion_tokens} completion = ${r.usage.total_tokens} tokens` +
+      (r.usage.completion_tokens_details?.reasoning_tokens !== undefined
+        ? ` (reasoning ${r.usage.completion_tokens_details.reasoning_tokens})`
+        : "") +
+      (r.costEstimateUsd !== undefined && r.costEstimateUsd !== null ? ` · est. $${r.costEstimateUsd}` : "")
+    : r.mode === "live"
+      ? "Token usage not reported by the gateway."
+      : "MOCK receipt: no token usage, no cost.";
+  $("res-usage-line").textContent = usageText;
 
+  // Attestation
   const att = $("res-attestation");
   const det = $("res-attestation-detail");
   if (r.mode === "live") {
@@ -36,7 +60,64 @@ function renderResult() {
     att.className = "attestation mock";
     det.textContent = "MOCK MODE: NEAR_AI_API_KEY is not configured. No TEE inference ran and no signature exists. This receipt cannot pass verification.";
   }
+  // Onchain registration facts (local state, or carried inside a restored receipt)
+  const ch = SV.last.chain || {};
+  const fallbackRegistry = SV.health?.chain?.registryAddress || "";
+  const carried = r.registration && typeof r.registration === "object" ? r.registration : null;
+  const reg = SV.last.registration || carried || null;
+  const txHash = reg?.txHash || "";
+  const txExplorer = reg?.explorer || (txHash ? `https://testnet.bscscan.com/tx/${txHash}` : "");
+  const registryAddr = ch.registryAddress || fallbackRegistry || "";
+  const registered = Boolean(txHash && (reg?.status === "REGISTERED" || carried));
 
+  // Certificate
+  $("cert-grade").textContent = r.grade;
+  $("cert-grade").dataset.grade = grade;
+  $("cert-grade-note").textContent = r.mode === "live" ? "Attested TEE verdict" : "MOCK · not attested";
+  $("cert-model").textContent = r.model || "–";
+  $("cert-mode").textContent = r.mode === "live" ? "NEAR AI Private Inference · live" : "MOCK mode · no TEE inference";
+  $("cert-signer-algo").textContent =
+    r.mode === "live" ? `${r.signatureKind || "?"} · ${r.signingAlgo || "?"}` : "none (MOCK receipt)";
+  $("cert-signer").textContent = r.signingAddress || "–";
+  $("cert-created").textContent = r.createdAt || "–";
+  $("cert-completion").textContent = r.completionId ? `completion ${r.completionId}` : "";
+  $("cert-commitment").textContent = r.commitment || "–";
+  const certTx = $("cert-tx");
+  certTx.innerHTML = "";
+  if (registered) {
+    certTx.append("Register tx: ");
+    const a = document.createElement("a");
+    a.href = txExplorer;
+    a.target = "_blank";
+    a.rel = "noreferrer";
+    a.className = "link gold";
+    a.textContent = txHash;
+    certTx.append(a);
+  } else {
+    certTx.textContent =
+      ch.status === "PENDING_DEPLOYMENT"
+        ? "Registry not deployed in this environment. Offline verification still works."
+        : "Not recorded on BNB yet. Use the onchain card below to record this commitment.";
+  }
+  const sealEl = $("cert-seal");
+  if (sealEl) sealEl.classList.toggle("onchain", registered);
+
+  // BNB moment
+  const moment = $("bnb-moment");
+  if (registered) {
+    moment.hidden = false;
+    $("bnb-moment-text").textContent =
+      "Recorded on BNB testnet" +
+      (reg.blockNumber ? ` · block ${reg.blockNumber}` : "") +
+      (reg.gasUsed ? ` · gas ${reg.gasUsed}` : "") +
+      ".";
+    $("bnb-moment-link").href = txExplorer;
+    $("bnb-moment-link").textContent = "View transaction on BscScan";
+  } else {
+    moment.hidden = true;
+  }
+
+  // Technical view: all fields + raw JSON
   const usage = r.usage
     ? `${r.usage.prompt_tokens} prompt / ${r.usage.completion_tokens} completion / ${r.usage.total_tokens} total tokens` +
       (r.usage.completion_tokens_details?.reasoning_tokens !== undefined
@@ -62,30 +143,28 @@ function renderResult() {
     ["Commitment", r.commitment],
     ["Created at", r.createdAt],
   ]);
+  $("raw-json").textContent = JSON.stringify(r, null, 2);
 
-  const ch = SV.last.chain || {};
-  const fallbackRegistry = SV.health?.chain?.registryAddress || "";
-  const reg = SV.last.registration || null;
   fillDl($("res-chain-fields"), [
     ["Network", "BNB testnet (chainId 97)"],
-    ["Registry address", ch.registryAddress || fallbackRegistry || "not configured"],
+    ["Registry address", registryAddr || "not configured"],
     ["Commitment", r.commitment],
-    ["Status", reg?.status || ch.status || "not registered yet"],
-    ["Register tx", reg?.txHash || ""],
+    ["Status", reg?.status || ch.status || (registered ? "REGISTERED" : "not registered yet")],
+    ["Register tx", txHash],
     ["Block", reg?.blockNumber ?? ""],
     ["Gas used", reg?.gasUsed || ""],
-    ["Explorer", reg?.explorer || ""],
+    ["Explorer", txExplorer],
   ]);
-
+  // Share box (copy verifier link) + register status
   const shareBox = $("share-box");
-  if (reg?.status === "REGISTERED" && reg.txHash) {
+  if (registered) {
     const url = buildShareUrl(location.origin, r);
     $("share-url").value = url;
     const explorer = $("share-explorer");
-    explorer.href = reg.explorer || `https://testnet.bscscan.com/tx/${reg.txHash}`;
-    explorer.textContent = `Register tx ${String(reg.txHash).slice(0, 12)}… on BscScan`;
+    explorer.href = txExplorer;
+    explorer.textContent = `Register tx ${String(txHash).slice(0, 12)}… on BscScan`;
     shareBox.hidden = false;
-    setStatus($("register-status"), "Recorded on BNB testnet. Share the verifier link below.", "ok");
+    setStatus($("register-status"), "Recorded on BNB testnet. Copied link works for anyone; the receipt travels in the URL fragment.", "ok");
   } else {
     shareBox.hidden = true;
     if (ch.status === "PENDING_DEPLOYMENT") {
@@ -162,3 +241,4 @@ $("btn-register").addEventListener("click", async () => {
     btn.disabled = false;
   }
 });
+

@@ -404,6 +404,16 @@ test("static frontend is served", async () => {
       const res = await fetch(t.base + asset);
       assert.equal(res.status, 200, asset);
     }
+    // Official brand marks are served locally (no hotlinks).
+    for (const logo of ["/assets/near-tile-color.svg", "/assets/bnb-chain-mark-gold.svg"]) {
+      const res = await fetch(t.base + logo);
+      assert.equal(res.status, 200, logo);
+      assert.match(res.headers.get("content-type") || "", /image\/svg\+xml/, logo);
+      const svg = await res.text();
+      assert.match(svg, /<svg[\s>]/, logo);
+    }
+    assert.match(html.body, /\/assets\/near-tile-color\.svg/);
+    assert.match(html.body, /\/assets\/bnb-chain-mark-gold\.svg/);
   } finally {
     await t.close();
   }

@@ -85,9 +85,15 @@ async function runVerify() {
   }
 }
 
+function safeHttpUrl(u) {
+  return typeof u === "string" && /^https:\/\/[^\s"'<>]+$/i.test(u.trim()) ? u.trim() : "";
+}
+
 function renderVerify(out) {
   const box = $("verify-output");
   box.hidden = false;
+  const stage = $("verify-stage");
+  if (stage) stage.dataset.verdict = out.verdict || "";
   const banner = $("verify-verdict");
   banner.textContent = out.verdict;
   banner.className =
@@ -97,17 +103,62 @@ function renderVerify(out) {
   $("verify-summary").textContent =
     `${VERDICT_TEXT[out.verdict] || out.verdict} · mode=${out.mode} · signatureKind=${out.signatureKind}` +
     (out.modelInSignedText ? ` · signed model=${out.modelInSignedText}` : "");
+/*V2*/
 
-  $("verify-checks").innerHTML = out.checks
+  // Checks light up one by one (CSS stagger), then the verdict pops in.
+  const checks = Array.isArray(out.checks) ? out.checks : [];
+  const ul = $("verify-checks");
+  ul.classList.remove("animate");
+  ul.innerHTML = checks
     .map(
-      (c) =>
-        `<li><span class="${c.ok ? "ok" : "fail"}">${c.ok ? "PASS" : "FAIL"}</span><span>${esc(c.id)}<span class="check-detail">${esc(c.detail)}</span></span></li>`,
+      (c, i) =>
+        `<li style="--i:${i}"><span class="${c.ok ? "ok" : "fail"}">${c.ok ? "PASS" : "FAIL"}</span><span><span class="check-id">${esc(c.id)}</span><span class="check-detail">${esc(c.detail)}</span></span></li>`,
     )
     .join("");
+  void ul.offsetWidth;
+  ul.classList.add("animate");
+  if (stage) {
+    stage.classList.remove("pop");
+    void stage.offsetWidth;
+    banner.style.animationDelay = `${120 + checks.length * 110}ms`;
+    stage.classList.add("pop");
+  }
 
   const oc = out.onchain || {};
+  const contractUrl = safeHttpUrl(oc.explorer);
+  const txUrl = safeHttpUrl(oc.registerTxExplorer);
+  const links = $("verify-explorer-row");
+  if (links) {
+    links.innerHTML = "";
+    if (contractUrl) {
+      const a = document.createElement("a");
+      a.className = "btn ghost gold-link";
+      a.href = contractUrl;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.innerHTML = '<img class="btn-logo" src="/assets/bnb-chain-mark-gold.svg" alt="" width="18" height="18" />';
+      a.append("CommitmentRegistry on BscScan");
+      links.append(a);
+    }
+    if (txUrl) {
+      const a = document.createElement("a");
+      a.className = "btn ghost gold-link";
+      a.href = txUrl;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.innerHTML = '<img class="btn-logo" src="/assets/bnb-chain-mark-gold.svg" alt="" width="18" height="18" />';
+      a.append("View register transaction on BscScan");
+      links.append(a);
+    }
+  }
+
   const pairs = [["Status", oc.status], ["Detail", oc.detail || oc.rpcDetail]];
-  if (oc.registryAddress) pairs.push(["Registry", oc.registryAddress]);
+  if (oc.registryAddress) {
+    pairs.push(["Registry", oc.registryAddress]);
+    if (contractUrl) pairs.push(["Contract explorer", { href: contractUrl, label: "Open contract on BscScan" }]);
+  }
+/*V3*/
+
   if (oc.chainId) pairs.push(["Chain id", String(oc.chainId)]);
   if (oc.commitmentHash) pairs.push(["Onchain commitment", oc.commitmentHash]);
   if (oc.grade) pairs.push(["Onchain grade", oc.grade]);
@@ -118,9 +169,8 @@ function renderVerify(out) {
     pairs.push(["Grade matches receipt", String(oc.gradeMatches)]);
     pairs.push(["Model matches receipt", String(oc.modelMatches)]);
   }
-  if (oc.explorer) pairs.push(["Contract explorer", oc.explorer]);
   if (oc.registerTx) pairs.push(["Register tx", oc.registerTx]);
-  if (oc.registerTxExplorer) pairs.push(["Register tx explorer", oc.registerTxExplorer]);
+  if (txUrl) pairs.push(["Register tx explorer", { href: txUrl, label: "Open transaction on BscScan" }]);
   if (out.attachment) {
     pairs.push(["Document supplied", out.attachment.documentSupplied ? "yes (hashed, never displayed or stored)" : "no"]);
     if (out.attachment.documentSupplied) pairs.push(["Document hash matches receipt", String(out.attachment.documentHashMatches)]);

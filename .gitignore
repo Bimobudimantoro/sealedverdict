@@ -7,3 +7,4 @@ contracts/typechain-types/
 contracts/types/
 *.log
 sealedverdict-*.zip
+qa-screenshots/

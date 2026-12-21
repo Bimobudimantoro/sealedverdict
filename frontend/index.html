@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#04060d" />
+  <meta name="description" content="SealedVerdict grades a sensitive document inside NEAR AI Private Inference and records only a commitment hash on BNB testnet." />
   <title>SealedVerdict — Prove the verdict. Never expose the evidence.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236f8cff'/%3E%3Cpath d='M12 4l6 2.6v4.6c0 3.8-2.5 7-6 8.4-3.5-1.4-6-4.6-6-8.4V6.6L12 4z' fill='%23050a1a'/%3E%3Cpath d='M9 12l2.2 2.2L15.5 10' fill='none' stroke='%236f8cff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <span class="mark" aria-hidden="true">SV</span>
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+      </span>
       <div>
         <div class="name">SealedVerdict</div>
         <div class="tagline">Prove the verdict. Never expose the evidence.</div>
@@ -24,10 +29,72 @@
 
   <main>
     <section id="screen-submit" class="screen">
-      <h1>Grade a sensitive document without exposing it</h1>
-      <p class="lead">NEAR AI Private Inference runs inside a TEE. You get a grade (A–D), a short reason, and a signed receipt. Only the commitment hash goes onchain.</p>
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">BNB Privacy Hackathon · NEAR track · BNB testnet</div>
+          <h1>Prove the verdict. <span class="grad">Never expose the evidence.</span></h1>
+          <p class="sub">Grade a sensitive document inside a NEAR TEE and put only a hash commitment on BNB, so anyone can verify the outcome without ever seeing the file.</p>
+          <div class="row hero-actions">
+            <a class="btn primary" href="#demo-card">Try the live demo</a>
+            <a class="btn ghost" href="#/verify">Open the public verifier</a>
+          </div>
+        </div>
 
-      <div class="trust">
+        <div class="pipeline" aria-label="How SealedVerdict works: a sealed document goes to a NEAR TEE, a grade comes out, the commitment is recorded on BNB, and a public verifier checks it.">
+          <div class="pnode doc-node">
+            <div class="doc-wrap">
+              <svg class="doc-svg" viewBox="0 0 150 190" role="img" aria-label="Sealed document">
+                <defs>
+                  <linearGradient id="docFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15224a"/><stop offset="1" stop-color="#0a1228"/></linearGradient>
+                  <linearGradient id="docEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db2ff"/><stop offset="1" stop-color="#57d8ff"/></linearGradient>
+                  <radialGradient id="sealGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#57d8ff" stop-opacity=".55"/><stop offset="1" stop-color="#57d8ff" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle cx="75" cy="112" r="70" fill="url(#sealGlow)" class="seal-halo"/>
+                <path d="M28 12h64l30 30v136H28z" fill="url(#docFill)" stroke="url(#docEdge)" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M92 12v30h30" fill="none" stroke="url(#docEdge)" stroke-width="2.5" stroke-linejoin="round"/>
+                <g stroke="#6f8cff" stroke-width="4" stroke-linecap="round" opacity=".55">
+                  <path d="M44 58h44"/><path d="M44 72h58"/><path d="M44 86h34"/>
+                </g>
+                <g class="seal-ring">
+                  <circle cx="96" cy="128" r="29" fill="#0a1a3f" stroke="#57d8ff" stroke-width="3"/>
+                  <circle cx="96" cy="128" r="22" fill="none" stroke="#9db2ff" stroke-width="1.5" stroke-dasharray="4 5"/>
+                </g>
+                <g transform="translate(96 128)" fill="none" stroke="#dff3ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="-9" y="-2" width="18" height="13" rx="2.5" fill="#0a1a3f"/>
+                  <path d="M-5 -2V-6a5 5 0 0110 0v4"/>
+                  <circle cx="0" cy="4.5" r="1.6" fill="#dff3ff" stroke="none"/>
+                </g>
+              </svg>
+            </div>
+            <div class="p-label"><span class="p-num">01</span><span class="p-name">Sealed document</span><span class="p-sub">Stays inside the TEE</span></div>
+          </div>
+<!--HEROB-->
+          <div class="pnode near-node">
+            <div class="p-ico near-ico" aria-hidden="true">
+              <img class="logo-img" src="/assets/near-tile-color.svg" alt="" width="48" height="48" />
+            </div>
+            <div class="p-label"><span class="p-num">02</span><span class="p-name">NEAR TEE</span><span class="p-sub">Private inference, attested</span></div>
+          </div>
+          <div class="pnode grade-node">
+            <div class="p-ico grade-ico" aria-hidden="true">A</div>
+            <div class="p-label"><span class="p-num">03</span><span class="p-name">Grade + reason</span><span class="p-sub">Signed receipt</span></div>
+          </div>
+          <div class="pnode bnb-node onchain">
+            <div class="p-ico bnb-ico" aria-hidden="true">
+              <img class="logo-img" src="/assets/bnb-chain-mark-gold.svg" alt="" width="40" height="40" />
+            </div>
+            <div class="p-label"><span class="p-num">04</span><span class="p-name">Commitment on BNB</span><span class="p-sub">Hash only, never the file</span></div>
+          </div>
+          <div class="pnode verify-node">
+            <div class="p-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.4"/><path d="M7.6 12.4l3 3 5.8-6.2"/></svg>
+            </div>
+            <div class="p-label"><span class="p-num">05</span><span class="p-name">Verifier checks</span><span class="p-sub">Anyone, without the file</span></div>
+          </div>
+        </div>
+      </div>
+
+            <div class="trust">
         <strong>Trust limits, stated plainly:</strong>
         <ul>
           <li>A fake or altered document is not detected. The grade reflects only what you submit.</li>
@@ -36,7 +103,11 @@
         </ul>
       </div>
 
-      <div class="card">
+      <div id="demo-card" class="card">
+        <div class="card-head">
+          <span class="step-pill">Step 1</span>
+          <h2>Grade a sensitive document without exposing it</h2>
+        </div>
         <div class="field-label">Try a synthetic sample <span class="small">(demo data, no real person)</span></div>
         <div id="sample-row" class="row sample-row"></div>
 
@@ -46,19 +117,46 @@
         <label class="field-label" for="doc-text">Document text</label>
         <textarea id="doc-text" rows="10" placeholder="Paste the sensitive document here. It stays in this browser tab until you press Evaluate."></textarea>
         <div class="row">
-          <button id="btn-evaluate" class="primary" type="button">Evaluate in NEAR TEE</button>
-          <button id="btn-clear" class="secondary" type="button">Clear</button>
+          <button id="btn-evaluate" class="primary big" type="button">Evaluate in NEAR TEE</button>
+          <button id="btn-clear" class="secondary big" type="button">Clear</button>
           <span id="submit-status" class="status" role="status"></span>
         </div>
+
+        <div id="eval-progress" class="progress" hidden aria-live="polite">
+          <div class="progress-head">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="progress-title">Waiting for the NEAR TEE response…</span>
+          </div>
+          <ol class="progress-steps">
+            <li data-stage="encrypt"><span class="dot"></span><span class="p-name">Encrypting the prompt</span><span class="p-state">waiting</span></li>
+            <li data-stage="attest"><span class="dot"></span><span class="p-name">Attestation check</span><span class="p-state">waiting</span></li>
+            <li data-stage="grade"><span class="dot"></span><span class="p-name">Grading in the TEE</span><span class="p-state">waiting</span></li>
+            <li data-stage="sign"><span class="dot"></span><span class="p-name">Signing the receipt</span><span class="p-state">waiting</span></li>
+          </ol>
+          <p class="hint">The backend runs these stages inside one request and reports nothing back until the response arrives. Until then every stage is shown as waiting, not done.</p>
+        </div>
+
         <p class="hint">Live mode verifies gateway and model attestation before the prompt and the response signature after it. If live inference fails, you get an error, never a silent mock verdict.</p>
       </div>
 
       <div id="result-body" hidden>
+        <div class="section-label">Result</div>
         <div class="verdict-grid">
-          <div class="card grade-card">
+          <div class="card grade-card" id="grade-card">
+            <div class="seal-stage" aria-hidden="true">
+              <div class="seal">
+                <div class="seal-half left"></div>
+                <div class="seal-half right"></div>
+                <div class="seal-lock">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                </div>
+              </div>
+            </div>
             <div class="field-label">Eligibility grade</div>
-            <div id="res-grade" class="grade">–</div>
+            <div id="res-grade" class="grade" data-grade="">–</div>
+            <div id="res-grade-label" class="grade-label"></div>
             <div id="res-reason" class="reason"></div>
+            <div id="res-usage-line" class="usage-line"></div>
           </div>
           <div class="card">
             <div class="field-label">Attestation status</div>
@@ -71,31 +169,82 @@
             </ul>
           </div>
         </div>
-
-        <div class="card">
-          <div class="field-label">Receipt summary</div>
-          <dl id="res-fields" class="fields"></dl>
-          <div class="row">
-            <button id="btn-download" class="secondary" type="button">Download receipt JSON</button>
-            <button id="btn-go-verify" class="secondary" type="button">Open verifier with this receipt</button>
+        <div class="card cert" id="cert-card">
+          <div class="cert-glow" aria-hidden="true"></div>
+          <div class="cert-head">
+            <div>
+              <div class="cert-kicker">Certificate of attested verdict</div>
+              <h2 class="cert-title">SealedVerdict Receipt</h2>
+            </div>
+            <div class="cert-seal" id="cert-seal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+            </div>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="field-label">Record commitment on BNB testnet (chainId 97)</div>
-          <dl id="res-chain-fields" class="fields"></dl>
-          <div class="row">
-            <button id="btn-register" class="primary" type="button">Record commitment on BNB testnet</button>
-            <span id="register-status" class="status" role="status"></span>
+          <div class="cert-grid">
+            <div class="cert-cell cert-grade-cell">
+              <div class="cert-k">Grade</div>
+              <div id="cert-grade" class="cert-grade" data-grade="">–</div>
+              <div id="cert-grade-note" class="cert-note"></div>
+            </div>
+            <div class="cert-cell">
+              <div class="cert-k">Model</div>
+              <div id="cert-model" class="cert-v mono">–</div>
+              <div id="cert-mode" class="cert-note"></div>
+            </div>
+            <div class="cert-cell">
+              <div class="cert-k">Official signer (pinned)</div>
+              <div id="cert-signer-algo" class="cert-v">–</div>
+              <div id="cert-signer" class="cert-addr mono">–</div>
+            </div>
+            <div class="cert-cell">
+              <div class="cert-k">Issued</div>
+              <div id="cert-created" class="cert-v mono">–</div>
+              <div id="cert-completion" class="cert-addr mono"></div>
+            </div>
+            <div class="cert-cell cert-wide onchain">
+              <div class="cert-k"><img class="logo-inline" src="/assets/bnb-chain-mark-gold.svg" alt="" width="18" height="18" />Commitment hash <span class="chain-tag">BNB testnet · chainId 97</span></div>
+              <div id="cert-commitment" class="cert-addr mono">–</div>
+              <div id="cert-tx" class="cert-tx"></div>
+            </div>
           </div>
+
+          <div id="bnb-moment" class="bnb-moment" hidden>
+            <img class="logo-inline" src="/assets/bnb-chain-mark-gold.svg" alt="" width="20" height="20" />
+            <span id="bnb-moment-text">Recorded on BNB testnet.</span>
+            <a id="bnb-moment-link" class="link gold" href="#" target="_blank" rel="noreferrer">View transaction on BscScan</a>
+          </div>
+
+          <div class="row cert-actions">
+            <button id="btn-download" class="secondary big" type="button">Download receipt JSON</button>
+            <button id="btn-go-verify" class="primary big" type="button">Open verifier with this receipt</button>
+          </div>
+
           <div id="share-box" class="share-box" hidden>
             <div class="field-label">Shareable verifier link</div>
             <input id="share-url" type="text" readonly />
             <div class="row">
-              <button id="btn-copy-share" class="secondary" type="button">Copy link</button>
-              <a id="share-explorer" class="link" href="#" target="_blank" rel="noreferrer">View register tx on BscScan</a>
+              <button id="btn-copy-share" class="primary big" type="button">Copy verifier link</button>
+              <a id="share-explorer" class="link gold" href="#" target="_blank" rel="noreferrer">View register tx on BscScan</a>
             </div>
             <p class="hint">The receipt is encoded in the URL fragment. Browsers never send fragments to the server.</p>
+          </div>
+
+          <details id="raw-details" class="raw">
+            <summary>Technical view: raw receipt JSON and all fields</summary>
+            <dl id="res-fields" class="fields"></dl>
+            <pre id="raw-json" class="raw-json"></pre>
+          </details>
+        </div>
+
+        <div class="card onchain" id="onchain-card">
+          <div class="card-head">
+            <span class="step-pill gold"><img class="logo-inline" src="/assets/bnb-chain-mark-gold.svg" alt="" width="16" height="16" />Onchain</span>
+            <h2>Record commitment on BNB testnet (chainId 97)</h2>
+          </div>
+          <dl id="res-chain-fields" class="fields"></dl>
+          <div class="row">
+            <button id="btn-register" class="gold-btn big" type="button">Record commitment on BNB testnet</button>
+            <span id="register-status" class="status" role="status"></span>
           </div>
           <p class="hint">Only the commitment hash, grade, model id, timestamp and sender address go onchain. No document, no personal data.</p>
         </div>
@@ -103,14 +252,17 @@
     </section>
 
     <section id="screen-verify" class="screen">
-      <h1>Public verifier</h1>
-      <p class="lead">Open a shared link or paste a receipt. The verifier checks the signature, the commitment and the onchain record without seeing the document.</p>
+      <div class="verify-hero">
+        <div class="eyebrow">Public verifier · anyone can check</div>
+        <h1>Verify a verdict without seeing the document</h1>
+        <p class="sub">Open a shared link or paste a receipt. The verifier checks the signature, the pinned NEAR signer, the commitment and the onchain record. The document never leaves this tab.</p>
+      </div>
 
       <div class="card">
         <label class="field-label" for="verify-link">Receipt link from the evidence holder (optional)</label>
         <input id="verify-link" type="text" placeholder="https://…/#/verify?r=sv1.…" />
         <div class="row">
-          <button id="btn-load-link" class="secondary" type="button">Load receipt from link</button>
+          <button id="btn-load-link" class="secondary big" type="button">Load receipt from link</button>
           <span id="verify-link-status" class="status" role="status"></span>
         </div>
 
@@ -122,27 +274,28 @@
         <textarea id="verify-doc" rows="3" placeholder="Paste the document to check its sha256 against the receipt. Leave empty to skip."></textarea>
 
         <label class="field-label" for="verify-hint">Registry used for verification</label>
-        <p class="hint">The official CommitmentRegistry address (BNB testnet, chainId 97) is chosen by the server configuration. A registry address sent by this page is ignored.</p>
+        <p id="verify-hint" class="hint">The official CommitmentRegistry address (BNB testnet, chainId 97) is chosen by the server configuration. A registry address sent by this page is ignored.</p>
 
         <div class="row">
-          <button id="btn-verify" class="primary" type="button">Verify receipt and commitment</button>
-          <button id="btn-verify-clear" class="secondary" type="button">Clear</button>
+          <button id="btn-verify" class="primary big" type="button">Verify receipt and commitment</button>
+          <button id="btn-verify-clear" class="secondary big" type="button">Clear</button>
           <span id="verify-status" class="status" role="status"></span>
         </div>
       </div>
 
       <div id="verify-output" hidden>
-        <div class="card">
+        <div class="card verify-stage" id="verify-stage" data-verdict="">
           <div class="field-label">Verdict</div>
           <div id="verify-verdict" class="verdict-banner">–</div>
           <div id="verify-summary" class="small"></div>
+          <div id="verify-explorer-row" class="row verify-links"></div>
         </div>
         <div class="card">
-          <div class="field-label">Checks</div>
+          <div class="field-label">Checks <span class="small">(lighting up one by one)</span></div>
           <ul id="verify-checks" class="checks"></ul>
         </div>
-        <div class="card">
-          <div class="field-label">Onchain commitment (BNB testnet)</div>
+        <div class="card onchain">
+          <div class="field-label"><img class="logo-inline" src="/assets/bnb-chain-mark-gold.svg" alt="" width="16" height="16" />Onchain commitment <span class="chain-tag">BNB testnet</span></div>
           <dl id="verify-onchain" class="fields"></dl>
         </div>
         <div class="card">
@@ -151,8 +304,9 @@
         </div>
       </div>
     </section>
-  </main>
+    </section>
 
+  </main>
   <footer>
     <span>BNB Privacy Hackathon · NEAR track · BNB testnet chainId 97</span>
     <span>Not an official credit score. Fake documents are not detected.</span>
