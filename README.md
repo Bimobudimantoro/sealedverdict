@@ -264,6 +264,7 @@ Environment variables to set in the Render dashboard (never in the repo, never c
 - `BNB_TESTNET_PRIVATE_KEY` â€” testnet-only relayer key for recording commitments on BSC testnet (chainId 97). Fund it with a little testnet tBNB.
 - Optional: `BSC_TESTNET_RPC_URL`, `REGISTRY_ADDRESS`, `RECEIPT_ACCESS_TOKEN`, `EVAL_TIMEOUT_MS`, `RATE_LIMIT_*`, `EVAL_MAX_CONCURRENT` (default 2), `EVAL_DAILY_QUOTA` (default 50).
 - Set `TRUST_PROXY=1` on Render. Render appends the real visitor IP at the end of `X-Forwarded-For`; the rate limiter buckets by that last entry only, so two visitors no longer share one proxy bucket and client-forged earlier entries cannot switch buckets. Leave `TRUST_PROXY` unset when the server is reachable directly, because then the header is ignored entirely.
+- **`TRUST_PROXY` must be `1` on Render** (required, not optional). Without it every visitor shares one rate-limit bucket and a juror can be blocked by someone else's traffic. Set it in the Render dashboard, or later in `render.yaml` once a Blueprint is adopted for the existing service.
 
 Host and port: Render injects `PORT`. When `PORT` is present the server binds `0.0.0.0:$PORT`, so Render's port scan succeeds and the startup log shows the real host and port it bound (for example `host 0.0.0.0 port 10000`). Locally without `PORT` it binds `127.0.0.1:8787`. An explicit `HOST` always wins.
 

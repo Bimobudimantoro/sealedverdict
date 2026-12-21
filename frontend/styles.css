@@ -404,3 +404,14 @@ html { overflow-x: hidden; }
   .excerpt .redact.r3 { width: 90px; height: 14px; }
 }
 .excerpt .redact { box-shadow: 0 0 0 1px rgba(236,233,223,.22); }
+
+/* Phase 5.5: equal EXHIBIT icon boxes (01-05), bottoms aligned on one line */
+.pnode .doc-wrap, .pnode .p-ico { width: 132px; height: 160px; margin: 14px auto 0; display: grid; place-items: end center; }
+.doc-svg { width: auto; height: 156px; max-width: 100%; }
+.pipeline-svg { width: auto; height: 156px; max-width: 100%; }
+.near-node .logo-img, .bnb-node .logo-img { width: 76px; height: 76px; object-fit: contain; }
+@media (max-width: 900px) {
+  .pnode .doc-wrap, .pnode .p-ico { width: 112px; height: 132px; margin: 0; }
+  .doc-svg, .pipeline-svg { width: auto; height: 128px; max-width: 100%; }
+  .near-node .logo-img, .bnb-node .logo-img { width: 64px; height: 64px; }
+}
