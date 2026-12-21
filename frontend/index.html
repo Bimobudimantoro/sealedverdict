@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#04060d" />
+  <meta name="theme-color" content="#08090b" />
   <meta name="description" content="SealedVerdict grades a sensitive document inside NEAR AI Private Inference and records only a commitment hash on BNB testnet." />
   <title>SealedVerdict — Prove the verdict. Never expose the evidence.</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236f8cff'/%3E%3Cpath d='M12 4l6 2.6v4.6c0 3.8-2.5 7-6 8.4-3.5-1.4-6-4.6-6-8.4V6.6L12 4z' fill='%23050a1a'/%3E%3Cpath d='M9 12l2.2 2.2L15.5 10' fill='none' stroke='%236f8cff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='2' fill='%232f6bff'/%3E%3Cpath d='M12 4l6 2.6v4.6c0 3.8-2.5 7-6 8.4-3.5-1.4-6-4.6-6-8.4V6.6L12 4z' fill='%2308090b'/%3E%3Cpath d='M9 12l2.2 2.2L15.5 10' fill='none' stroke='%232f6bff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="top">
     <div class="brand">
       <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
       </span>
-      <div>
+      <div class="brand-text">
         <div class="name">SealedVerdict</div>
         <div class="tagline">Prove the verdict. Never expose the evidence.</div>
       </div>
     </div>
     <nav aria-label="Main">
-      <a href="#/submit" data-nav="submit">Demo</a>
-      <a href="#/verify" data-nav="verify">Public verifier</a>
+      <a href="#/submit" data-nav="submit">01 · Demo</a>
+      <a href="#/verify" data-nav="verify">02 · Public verifier</a>
     </nav>
     <div id="mode-badge" class="badge badge-wait" title="Backend inference mode">checking…</div>
   </header>
@@ -30,131 +30,149 @@
   <main>
     <section id="screen-submit" class="screen">
       <div class="hero">
-        <div class="hero-copy">
-          <div class="eyebrow">BNB Privacy Hackathon · NEAR track · BNB testnet</div>
-          <h1>Prove the verdict. <span class="grad">Never expose the evidence.</span></h1>
-          <p class="sub">Grade a sensitive document inside a NEAR TEE and put only a hash commitment on BNB, so anyone can verify the outcome without ever seeing the file.</p>
-          <div class="row hero-actions">
-            <a class="btn primary" href="#demo-card">Try the live demo</a>
-            <a class="btn ghost" href="#/verify">Open the public verifier</a>
-          </div>
+        <div class="hero-watermark" aria-hidden="true">
+          <svg viewBox="0 0 320 320" width="520" height="520">
+            <defs>
+              <path id="wmTop" d="M 34 160 A 126 126 0 0 1 286 160" />
+              <path id="wmBot" d="M 294 160 A 134 134 0 0 1 26 160" />
+            </defs>
+            <circle cx="160" cy="160" r="150" fill="none" stroke="currentColor" stroke-width="3" />
+            <circle cx="160" cy="160" r="144" fill="none" stroke="currentColor" stroke-width="1" />
+            <circle cx="160" cy="160" r="100" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="160" cy="160" r="94" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" />
+            <text class="wm-text"><textPath href="#wmTop" startOffset="50%" text-anchor="middle">SEALEDVERDICT · OFFICE OF PRIVATE VERDICTS</textPath></text>
+            <text class="wm-text"><textPath href="#wmBot" startOffset="50%" text-anchor="middle">PROVE THE VERDICT · NEVER EXPOSE THE EVIDENCE</textPath></text>
+            <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+              <path d="M160 108l42 18v30c0 26-17 47-42 56-25-9-42-30-42-56v-30l42-18z" />
+              <rect x="145" y="158" width="30" height="22" rx="1" />
+              <path d="M151 158v-8a9 9 0 0118 0v8" />
+            </g>
+            <path d="M70 160l18 0M232 160l18 0" stroke="currentColor" stroke-width="2.4" />
+          </svg>
         </div>
 
-        <div class="pipeline" aria-label="How SealedVerdict works: a sealed document goes to a NEAR TEE, a grade comes out, the commitment is recorded on BNB, and a public verifier checks it.">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">BNB Privacy Hackathon · NEAR track · Dossier SV-01</div>
+            <h1>Prove the verdict. <em>Never expose the evidence.</em></h1>
+            <p class="sub">Grade a sensitive document inside a NEAR TEE, then let anyone verify the outcome on BNB without ever seeing the file.</p>
+            <div class="excerpt" aria-hidden="true">
+              <span class="excerpt-label">EXTRACT FROM SOURCE · REDACTED FOR DISPLAY</span>
+              <p>Applicant earns <span class="redact"><b class="b1"></b></span> per month. Identity no. <span class="redact"><b class="b2"></b></span> and employer <span class="redact"><b class="b3"></b></span></p>
+            </div>
+            <div class="row hero-actions">
+              <a class="btn primary" href="#demo-card">Try the live demo</a>
+              <a class="btn ghost" href="#/verify">Open the public verifier</a>
+            </div>
+          </div>
+
+          <aside class="dossier" aria-label="Case metadata">
+            <dl>
+              <div><dt>Case</dt><dd>SV-EXHIBIT-001</dd></div>
+              <div><dt>Track</dt><dd>NEAR · Private Inference</dd></div>
+              <div><dt>Chain</dt><dd>BNB testnet · chainId 97</dd></div>
+              <div><dt>Model</dt><dd>z-ai/glm-5.3-flash</dd></div>
+              <div><dt>Status</dt><dd id="dossier-status">checking…</dd></div>
+            </dl>
+          </aside>
+        </div>
+        <div class="pipeline" aria-label="Exhibits 01 to 05: sealed document goes to a NEAR TEE, a grade comes out, the commitment is recorded on BNB, and a public verifier checks it.">
           <div class="pnode doc-node">
+            <div class="p-label"><span class="p-num">Exhibit 01</span><span class="p-name">Sealed document</span><span class="p-sub">Stays inside the TEE</span></div>
             <div class="doc-wrap">
-              <svg class="doc-svg" viewBox="0 0 150 190" role="img" aria-label="Sealed document">
-                <defs>
-                  <linearGradient id="docFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15224a"/><stop offset="1" stop-color="#0a1228"/></linearGradient>
-                  <linearGradient id="docEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db2ff"/><stop offset="1" stop-color="#57d8ff"/></linearGradient>
-                  <radialGradient id="sealGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#57d8ff" stop-opacity=".55"/><stop offset="1" stop-color="#57d8ff" stop-opacity="0"/></radialGradient>
-                </defs>
-                <circle cx="75" cy="112" r="70" fill="url(#sealGlow)" class="seal-halo"/>
-                <path d="M28 12h64l30 30v136H28z" fill="url(#docFill)" stroke="url(#docEdge)" stroke-width="2.5" stroke-linejoin="round"/>
-                <path d="M92 12v30h30" fill="none" stroke="url(#docEdge)" stroke-width="2.5" stroke-linejoin="round"/>
-                <g stroke="#6f8cff" stroke-width="4" stroke-linecap="round" opacity=".55">
-                  <path d="M44 58h44"/><path d="M44 72h58"/><path d="M44 86h34"/>
+              <svg class="doc-svg" viewBox="0 0 150 190" role="img" aria-label="Engraved sealed document">
+                <path d="M28 12h64l30 30v136H28z" fill="#0c0d10" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M92 12v30h30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".7">
+                  <path d="M44 56h44"/><path d="M44 68h56"/><path d="M44 80h40"/><path d="M44 92h22"/>
                 </g>
-                <g class="seal-ring">
-                  <circle cx="96" cy="128" r="29" fill="#0a1a3f" stroke="#57d8ff" stroke-width="3"/>
-                  <circle cx="96" cy="128" r="22" fill="none" stroke="#9db2ff" stroke-width="1.5" stroke-dasharray="4 5"/>
+                <g stroke="currentColor" stroke-width="1.2" opacity=".6">
+                  <path d="M38 104l64 0M38 110l64 0M38 116l30 0M38 122l52 0"/>
                 </g>
-                <g transform="translate(96 128)" fill="none" stroke="#dff3ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="-9" y="-2" width="18" height="13" rx="2.5" fill="#0a1a3f"/>
+                <g class="seal-ring" fill="none" stroke="currentColor">
+                  <circle cx="94" cy="140" r="32" stroke-width="2.8"/>
+                  <circle cx="94" cy="140" r="26" stroke-width="1.2" stroke-dasharray="2 4"/>
+                  <circle cx="94" cy="140" r="20" stroke-width="1.8"/>
+                </g>
+                <g transform="translate(94 140)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="-9" y="-2" width="18" height="13" rx="1" fill="#0c0d10"/>
                   <path d="M-5 -2V-6a5 5 0 0110 0v4"/>
-                  <circle cx="0" cy="4.5" r="1.6" fill="#dff3ff" stroke="none"/>
+                  <circle cx="0" cy="4.5" r="1.5" fill="currentColor" stroke="none"/>
+                </g>
+                <g stroke="currentColor" stroke-width="1" opacity=".5">
+                  <path d="M64 168h60M64 172h48M64 176h54"/>
                 </g>
               </svg>
             </div>
-            <div class="p-label"><span class="p-num">01</span><span class="p-name">Sealed document</span><span class="p-sub">Stays inside the TEE</span></div>
           </div>
-<!--HEROB-->
           <div class="pnode near-node">
+            <div class="p-label"><span class="p-num">Exhibit 02</span><span class="p-name">NEAR TEE</span><span class="p-sub">Private inference, attested</span></div>
             <div class="p-ico near-ico" aria-hidden="true">
-              <img class="logo-img" src="/assets/near-tile-color.svg" alt="" width="48" height="48" />
+              <img class="logo-img" src="/assets/near-tile-color.svg" alt="" width="52" height="52" />
             </div>
-            <div class="p-label"><span class="p-num">02</span><span class="p-name">NEAR TEE</span><span class="p-sub">Private inference, attested</span></div>
           </div>
           <div class="pnode grade-node" data-grade="A">
+            <div class="p-label"><span class="p-num">Exhibit 03</span><span class="p-name">Grade + reason</span><span class="p-sub">Signed receipt</span></div>
             <div class="p-ico grade-ico" aria-hidden="true">
-              <svg class="pipeline-svg grade-svg" viewBox="0 0 132 156" role="img" aria-label="Certificate with a seal and a large grade letter">
-                <defs>
-                  <linearGradient id="certFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15224a"/><stop offset="1" stop-color="#0a1228"/></linearGradient>
-                  <radialGradient id="gradeGlow" cx=".5" cy=".5" r=".5"><stop offset="0" class="gs1" stop-opacity=".55"/><stop offset="1" class="gs1" stop-opacity="0"/></radialGradient>
-                </defs>
-                <circle class="grade-halo" cx="66" cy="72" r="62" fill="url(#gradeGlow)"/>
-                <g class="grade-cert">
-                  <rect x="16" y="12" width="100" height="132" rx="11" fill="url(#certFill)" stroke="currentColor" stroke-width="2.4"/>
-                  <rect x="22" y="18" width="88" height="120" rx="7" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/>
-                  <path d="M16 39h100" stroke="currentColor" stroke-width="2" opacity=".55"/>
-                  <path d="M30 25h30M74 25h28" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-                  <circle cx="66" cy="72" r="42" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".5"/>
-                  <circle class="grade-ring" cx="66" cy="72" r="36" fill="#0a1a3f" stroke="currentColor" stroke-width="2.6"/>
-                  <circle cx="66" cy="72" r="29" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3.5 5" opacity=".8"/>
+              <svg class="pipeline-svg grade-svg" viewBox="0 0 132 156" role="img" aria-label="Engraved certificate with a sealed grade letter">
+                <rect x="16" y="10" width="100" height="136" rx="1" fill="#0c0d10" stroke="currentColor" stroke-width="2.4"/>
+                <rect x="22" y="16" width="88" height="124" rx="0" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M16 36h100" stroke="currentColor" stroke-width="1.6"/>
+                <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".65">
+                  <path d="M30 24h26M80 24h22"/><path d="M30 44h72"/>
                 </g>
-<!--H3B-->
-                <g class="grade-seal">
-                  <path d="M44 106l-9 22 11-5 6 10 8-21z" fill="currentColor" opacity=".85"/>
-                  <path d="M88 106l9 22-11-5-6 10-8-21z" fill="currentColor" opacity=".85"/>
-                  <circle cx="66" cy="72" r="36" fill="none" stroke="currentColor" stroke-width="2.6"/>
-                  <text id="hero-grade-glyph" x="66" y="89" text-anchor="middle" font-size="48" font-weight="850" fill="currentColor" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">A</text>
+                <g class="grade-seal" fill="none" stroke="currentColor">
+                  <path d="M46 100l-9 26 10-5 6 10 8-24z" fill="#0c0d10" stroke-width="2"/>
+                  <path d="M86 100l9 26-10-5-6 10-8-24z" fill="#0c0d10" stroke-width="2"/>
+                  <circle cx="66" cy="72" r="36" stroke-width="2.6"/>
+                  <circle class="grade-ring" cx="66" cy="72" r="29" stroke-width="1.3" stroke-dasharray="2.5 4"/>
+                  <circle cx="66" cy="72" r="24" stroke-width="1"/>
                 </g>
-                <g stroke="#9db2ff" stroke-width="3" stroke-linecap="round" opacity=".6">
-                  <path d="M40 128h52"/><path d="M46 135h40"/>
+                <text id="hero-grade-glyph" x="66" y="87" text-anchor="middle" font-size="44" font-weight="700" fill="currentColor" font-family="Georgia, 'Times New Roman', serif">A</text>
+                <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".7">
+                  <path d="M42 132h48"/><path d="M48 138h36"/>
                 </g>
               </svg>
             </div>
-            <div class="p-label"><span class="p-num">03</span><span class="p-name">Grade + reason</span><span class="p-sub">Signed receipt</span></div>
           </div>
           <div class="pnode bnb-node onchain">
+            <div class="p-label"><span class="p-num">Exhibit 04</span><span class="p-name">Commitment on BNB</span><span class="p-sub">Hash only, never the file</span></div>
             <div class="p-ico bnb-ico" aria-hidden="true">
-              <img class="logo-img" src="/assets/bnb-chain-mark-gold.svg" alt="" width="40" height="40" />
+              <img class="logo-img" src="/assets/bnb-chain-mark-gold.svg" alt="" width="44" height="44" />
             </div>
-            <div class="p-label"><span class="p-num">04</span><span class="p-name">Commitment on BNB</span><span class="p-sub">Hash only, never the file</span></div>
           </div>
           <div class="pnode verify-node">
+            <div class="p-label"><span class="p-num">Exhibit 05</span><span class="p-name">Verifier checks</span><span class="p-sub">Anyone, without the file</span></div>
             <div class="p-ico verify-ico" aria-hidden="true">
-              <svg class="pipeline-svg verify-svg" viewBox="0 0 132 156" role="img" aria-label="Magnifying glass checking a receipt with a list of passing checks">
-                <defs>
-                  <linearGradient id="receiptFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14244a"/><stop offset="1" stop-color="#081428"/></linearGradient>
-                  <radialGradient id="verifyGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#57d8ff" stop-opacity=".42"/><stop offset="1" stop-color="#57d8ff" stop-opacity="0"/></radialGradient>
-                </defs>
-                <circle class="verify-halo" cx="68" cy="78" r="62" fill="url(#verifyGlow)"/>
-                <rect x="18" y="12" width="92" height="132" rx="11" fill="url(#receiptFill)" stroke="#9db2ff" stroke-width="2.4"/>
-                <g stroke="#9db2ff" stroke-width="3" stroke-linecap="round" opacity=".5">
-                  <path d="M30 28h34"/><path d="M30 38h52"/><path d="M30 126h26"/><path d="M30 134h40"/>
+              <svg class="pipeline-svg verify-svg" viewBox="0 0 132 156" role="img" aria-label="Engraved magnifying glass checking a receipt with three check rows">
+                <rect x="16" y="10" width="92" height="136" rx="1" fill="#0c0d10" stroke="currentColor" stroke-width="2.4"/>
+                <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".65">
+                  <path d="M26 24h30"/><path d="M26 32h50"/><path d="M26 40h40"/>
                 </g>
-                <circle cx="90" cy="30" r="8" fill="none" stroke="#9db2ff" stroke-width="1.8" opacity=".7"/>
-                <path d="M86.5 30l2.4 2.4 4.2-4.6" fill="none" stroke="#9db2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-                <circle cx="68" cy="78" r="36" fill="#04101f" fill-opacity=".88" stroke="#57d8ff" stroke-width="3"/>
-                <circle cx="68" cy="78" r="29" fill="none" stroke="#57d8ff" stroke-width="1.3" stroke-dasharray="3.5 5" opacity=".65"/>
-                <path d="M96 106l18 18" stroke="#57d8ff" stroke-width="7" stroke-linecap="round"/>
-                <path d="M98 108l14 14" stroke="#bff0ff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-<!--H5B-->
-                <g class="tick tick1" fill="none" stroke="#57d8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="55" cy="64" r="5.5"/>
-                  <path d="M52.4 64.2l1.9 1.9 3.3-3.7" stroke="#bff0ff"/>
-                  <path d="M66 64h21" stroke="#9db2ff" opacity=".85"/>
+                <circle cx="90" cy="104" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M86.5 104l2.4 2.4 4.2-4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="66" cy="76" r="36" fill="#0c0d10" stroke="currentColor" stroke-width="2.6"/>
+                <circle cx="66" cy="76" r="29" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2.5 4"/>
+                <path d="M93 103l22 22" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                <path d="M96 106l15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <g class="tick tick1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="53" cy="61" r="5"/><path d="M50.6 61.2l1.8 1.8 3-3.4"/><path d="M64 61h22" opacity=".7"/>
                 </g>
-                <g class="tick tick2" fill="none" stroke="#57d8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="55" cy="78" r="5.5"/>
-                  <path d="M52.4 78.2l1.9 1.9 3.3-3.7" stroke="#bff0ff"/>
-                  <path d="M66 78h17" stroke="#9db2ff" opacity=".85"/>
+                <g class="tick tick2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="53" cy="75" r="5"/><path d="M50.6 75.2l1.8 1.8 3-3.4"/><path d="M64 75h18" opacity=".7"/>
                 </g>
-                <g class="tick tick3" fill="none" stroke="#57d8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="55" cy="92" r="5.5"/>
-                  <path d="M52.4 92.2l1.9 1.9 3.3-3.7" stroke="#bff0ff"/>
-                  <path d="M66 92h21" stroke="#9db2ff" opacity=".85"/>
+                <g class="tick tick3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="53" cy="89" r="5"/><path d="M50.6 89.2l1.8 1.8 3-3.4"/><path d="M64 89h22" opacity=".7"/>
                 </g>
               </svg>
             </div>
-            <div class="p-label"><span class="p-num">05</span><span class="p-name">Verifier checks</span><span class="p-sub">Anyone, without the file</span></div>
           </div>
         </div>
       </div>
 
+
       <div class="trust">
-        <strong>Trust limits, stated plainly:</strong>
+        <div class="footnote-title">Footnotes · trust limits, stated plainly</div>
         <ul>
           <li>A fake or altered document is not detected. The grade reflects only what you submit.</li>
           <li>Not an official credit score or official eligibility decision. An AI model produces the grade.</li>
@@ -162,9 +180,9 @@
         </ul>
       </div>
 
-      <div id="demo-card" class="card">
-        <div class="card-head">
-          <span class="step-pill">Step 1</span>
+      <div id="demo-card" class="card sheet">
+        <div class="sheet-head">
+          <span class="step-pill">Form SV-01</span>
           <h2>Grade a sensitive document without exposing it</h2>
         </div>
         <div class="field-label">Try a synthetic sample <span class="small">(demo data, no real person)</span></div>
@@ -172,9 +190,9 @@
 
         <label class="field-label" for="doc-file">Or upload plain text (.txt, .md, .json, .csv)</label>
         <input id="doc-file" type="file" accept=".txt,.md,.json,.csv,text/plain" />
-        <div class="or">or paste your own</div>
+        <div class="or">— or paste your own —</div>
         <label class="field-label" for="doc-text">Document text</label>
-        <textarea id="doc-text" rows="10" placeholder="Paste the sensitive document here. It stays in this browser tab until you press Evaluate."></textarea>
+        <textarea id="doc-text" rows="9" placeholder="Paste the sensitive document here. It stays in this browser tab until you press Evaluate."></textarea>
         <div class="row">
           <button id="btn-evaluate" class="primary big" type="button">Evaluate in NEAR TEE</button>
           <button id="btn-clear" class="secondary big" type="button">Clear</button>
@@ -197,9 +215,8 @@
 
         <p class="hint">Live mode verifies gateway and model attestation before the prompt and the response signature after it. If live inference fails, you get an error, never a silent mock verdict.</p>
       </div>
-
       <div id="result-body" hidden>
-        <div class="section-label">Result</div>
+        <div class="section-label">Part II · Verdict of record</div>
         <div class="verdict-grid">
           <div class="card grade-card" id="grade-card">
             <div class="seal-stage" aria-hidden="true">
@@ -207,7 +224,7 @@
                 <div class="seal-half left"></div>
                 <div class="seal-half right"></div>
                 <div class="seal-lock">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
                 </div>
               </div>
             </div>
@@ -229,14 +246,13 @@
           </div>
         </div>
         <div class="card cert" id="cert-card">
-          <div class="cert-glow" aria-hidden="true"></div>
           <div class="cert-head">
             <div>
-              <div class="cert-kicker">Certificate of attested verdict</div>
+              <div class="cert-kicker">Certificate of attested verdict · Office of Private Verdicts</div>
               <h2 class="cert-title">SealedVerdict Receipt</h2>
             </div>
             <div class="cert-seal" id="cert-seal" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
             </div>
           </div>
           <div class="cert-grid">
@@ -261,7 +277,7 @@
               <div id="cert-completion" class="cert-addr mono"></div>
             </div>
             <div class="cert-cell cert-wide onchain">
-              <div class="cert-k"><img class="logo-inline" src="/assets/bnb-chain-mark-gold.svg" alt="" width="18" height="18" />Commitment hash <span class="chain-tag">BNB testnet · chainId 97</span></div>
+              <div class="cert-k"><img class="logo-inline" src="/assets/bnb-chain-mark-gold.svg" alt="" width="16" height="16" />Commitment hash <span class="chain-tag">BNB testnet · chainId 97</span></div>
               <div id="cert-commitment" class="cert-addr mono">–</div>
               <div id="cert-tx" class="cert-tx"></div>
             </div>
@@ -309,15 +325,14 @@
         </div>
       </div>
     </section>
-
     <section id="screen-verify" class="screen">
       <div class="verify-hero">
-        <div class="eyebrow">Public verifier · anyone can check</div>
+        <div class="eyebrow">Public verifier · Dossier SV-02 · Minutes of examination</div>
         <h1>Verify a verdict without seeing the document</h1>
         <p class="sub">Open a shared link or paste a receipt. The verifier checks the signature, the pinned NEAR signer, the commitment and the onchain record. The document never leaves this tab.</p>
       </div>
 
-      <div class="card">
+      <div class="card sheet">
         <label class="field-label" for="verify-link">Receipt link from the evidence holder (optional)</label>
         <input id="verify-link" type="text" placeholder="https://…/#/verify?r=sv1.…" />
         <div class="row">
@@ -343,6 +358,7 @@
       </div>
 
       <div id="verify-output" hidden>
+        <div class="section-label">Minutes of examination</div>
         <div class="card verify-stage" id="verify-stage" data-verdict="">
           <div class="field-label">Verdict</div>
           <div id="verify-verdict" class="verdict-banner">–</div>
@@ -350,7 +366,7 @@
           <div id="verify-explorer-row" class="row verify-links"></div>
         </div>
         <div class="card">
-          <div class="field-label">Checks <span class="small">(lighting up one by one)</span></div>
+          <div class="field-label">Checks <span class="small">(entered in order)</span></div>
           <ul id="verify-checks" class="checks"></ul>
         </div>
         <div class="card onchain">
@@ -363,10 +379,9 @@
         </div>
       </div>
     </section>
-    </section>
 
   </main>
-  <footer>
+  <footer class="colophon">
     <span>BNB Privacy Hackathon · NEAR track · BNB testnet chainId 97</span>
     <span>Not an official credit score. Fake documents are not detected.</span>
   </footer>

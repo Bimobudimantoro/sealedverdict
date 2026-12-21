@@ -131,18 +131,23 @@ async function loadHealth() {
   try {
     const h = await api("/api/health");
     SV.health = h;
+    const ds = $("dossier-status");
     if (h.mode === "live") {
-      // Official NEAR AI tile-color mark (near.ai/brand) beside the live badge text.
+      // Official NEAR AI tile-color mark (near.ai/brand) beside the live archive label.
       badge.innerHTML =
-        '<img class="badge-logo" src="/assets/near-tile-color.svg" alt="NEAR AI" width="18" height="18" />LIVE · NEAR TEE';
+        '<img class="badge-logo" src="/assets/near-tile-color.svg" alt="NEAR AI" width="16" height="16" />LIVE · NEAR TEE';
       badge.className = "badge badge-live";
+      if (ds) ds.textContent = "LIVE · TEE attested";
     } else {
       badge.textContent = "MOCK · no API key";
       badge.className = "badge badge-mock";
+      if (ds) ds.textContent = "MOCK · not attested";
     }
   } catch {
     badge.textContent = "backend offline";
     badge.className = "badge badge-wait";
+    const ds = $("dossier-status");
+    if (ds) ds.textContent = "backend offline";
   }
 }
 
