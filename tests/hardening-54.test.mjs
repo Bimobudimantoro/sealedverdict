@@ -33,6 +33,29 @@ test("real client IP: trusted proxy uses the last X-Forwarded-For entry; spoofed
   assert.equal(clientIp({ socket: { remoteAddress: "10.0.0.1" }, headers: { "x-forwarded-for": "203.0.113.10:5555" } }, trusted), "203.0.113.10");
 });
 
+test("RENDER=true without TRUST_PROXY enables real client IP from the last X-Forwarded-For entry", () => {
+  const render = { RENDER: "true" };
+  const req = { socket: { remoteAddress: "10.0.0.1" }, headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.10" } };
+  assert.equal(clientIp(req, render), "203.0.113.10");
+  assert.equal(clientIp({ socket: { remoteAddress: "10.0.0.1" }, headers: { "x-forwarded-for": "203.0.113.77" } }, { RENDER: "TRUE" }), "203.0.113.77");
+  // Outside Render without TRUST_PROXY the fake header is ignored.
+  assert.equal(clientIp(req, {}), "10.0.0.1");
+  assert.equal(clientIp(req, { RENDER: "false" }), "10.0.0.1");
+  assert.equal(clientIp(req, { RENDER: "1" }), "10.0.0.1");
+});
+
+test("rate limit on Render (RENDER=true, no TRUST_PROXY): separate real IP buckets, no spoof bypass", async () => {
+  const env = { REGISTRY_ADDRESS: REGISTRY, RENDER: "true", RATE_LIMIT_COMMIT_MAX: "1", RATE_LIMIT_WINDOW_MS: "60000" };
+  const t = await startApp({ env });
+  try {
+    const bad = { commitment: "nope" };
+    assert.equal((await t.post("/api/commitments", bad, { "X-Forwarded-For": "203.0.113.10" })).status, 400);
+    assert.equal((await t.post("/api/commitments", bad, { "X-Forwarded-For": "203.0.113.10" })).status, 429);
+    assert.equal((await t.post("/api/commitments", bad, { "X-Forwarded-For": "1.2.3.4, 203.0.113.10" })).status, 429, "forged left entry stays in the same bucket");
+    assert.equal((await t.post("/api/commitments", bad, { "X-Forwarded-For": "203.0.113.11" })).status, 400, "different real IP has its own bucket");
+  } finally { await t.close(); }
+});
+
 test("rate limit behind Render: two real client IPs get separate buckets; forged left entry does not change the bucket", async () => {
   const env = { REGISTRY_ADDRESS: REGISTRY, TRUST_PROXY: "1", RATE_LIMIT_COMMIT_MAX: "2", RATE_LIMIT_WINDOW_MS: "60000" };
   const t = await startApp({ env });

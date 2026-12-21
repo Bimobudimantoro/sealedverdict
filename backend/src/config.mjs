@@ -108,7 +108,10 @@ export function getHost(env = process.env) {
 // trusted proxy, because a client could then forge the header.
 export function trustProxy(env = process.env) {
   const v = String(env.TRUST_PROXY || "").trim().toLowerCase();
-  return v === "1" || v === "true" || v === "yes" || v === "on";
+  if (v === "1" || v === "true" || v === "yes" || v === "on") return true;
+  // Render sets RENDER=true automatically on every service; its dashboard
+  // cannot always be edited, so treat that as the trusted-proxy signal too.
+  return String(env.RENDER || "").trim().toLowerCase() === "true";
 }
 
 // Concurrency and daily-quota guards for /api/evaluate (credit drain protection).
