@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "SealedVerdict - Prove the verdict. Never expose the evidence. (BNB Privacy Hackathon, NEAR track)",
+  "engines": {
+    "node": ">=24.22.1 <27"
+  },
   "workspaces": [
     "backend",
     "contracts"

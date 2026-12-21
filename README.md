@@ -178,12 +178,12 @@ Signature validity alone is not enough: anyone can generate a key pair, sign a f
 
 ## Run locally
 
-Requirements: Node.js 24.22.1 or later (developed on Node 26.15.1) and npm. On Windows PowerShell with script execution disabled, use `npm.cmd` or `cmd /c "npm ..."`.
+Requirements: Node.js 24.22.1 up to 26.x (`engines.node: ">=24.22.1 <27"` in `package.json`; `.node-version` pins `24.24.0`, the version used for the final `npm ci` and test run). On Windows PowerShell with script execution disabled, use `npm.cmd` or `cmd /c "npm ..."`.
 
 ```powershell
 npm install
 npm run test:contracts     # Hardhat: 8 tests
-npm run test:backend       # node:test: 74 tests, live NEAR test runs when a key is present
+npm run test:backend       # node:test: 79 tests, live NEAR test runs when a key is present
 npm start                  # http://127.0.0.1:8787
 ```
 
@@ -196,7 +196,8 @@ Environment (`.env` in the repo root is read at startup, gitignored, never logge
 | `BNB_TESTNET_PRIVATE_KEY` | Testnet-only relayer key for `POST /api/commitments` and contract deployment. Without it the backend returns unsigned calldata. |
 | `REGISTRY_ADDRESS` | Optional override; otherwise read from `contracts/deployments/bsc-testnet.json`. Leave unset or empty to use the deployed testnet registry; the sentinel `__none__` disables it in tests. Requests cannot override the registry. |
 | `RECEIPT_ACCESS_TOKEN` | Optional server-only token for `GET /api/receipts/:commitment`. Unset means the endpoint is disabled (404). |
-| `PORT` | Default 8787. |
+| `PORT` | Default 8787. When `PORT` is set by the hosting platform, the server binds `0.0.0.0` so the platform can detect the open port. |
+| `HOST` | Optional bind address. Overrides the automatic choice. Unset and no `PORT` → `127.0.0.1`; unset with `PORT` set → `0.0.0.0`. |
 | `EVAL_TIMEOUT_MS` | Live inference timeout, default 240000 ms. On timeout: HTTP 504, no mock fallback. |
 | `RATE_LIMIT_WINDOW_MS` | Rate limit window, default 60000 ms. |
 | `RATE_LIMIT_EVAL_MAX` / `RATE_LIMIT_COMMIT_MAX` / `RATE_LIMIT_VERIFY_MAX` | Per-IP requests per window: 10 / 10 / 60. |
@@ -222,11 +223,39 @@ No mainnet key and no real funds are used anywhere. Keys stay in the backend pro
 | POST | `/api/verify` | `{receipt, document?}` → verdict (`VERIFIED`/`NOT_REGISTERED`/`MISMATCH`/`MOCK_NOT_ATTESTED`), per-check results including `signer_official`, onchain status against the official server registry, register tx link. Any `registryAddress` in the body is ignored. |
 | GET | `/api/receipts/:commitment` | Private. 404 unless `RECEIPT_ACCESS_TOKEN` is set on the server; then requires the matching bearer token or `X-Receipt-Token`, else 403. |
 
+## Deploy (Render)
+
+The backend is a single Node web service that also serves the frontend; no separate build step or static site is needed.
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Node (uses `.node-version` → `24.24.0`, also allowed by `engines.node: ">=24.22.1 <27"`) |
+| Build command | `npm ci` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+
+Environment variables to set in the Render dashboard (never in the repo, never committed):
+
+- `NEAR_AI_API_KEY` — NEAR AI Cloud key. Without it the service runs in MOCK mode.
+- `BNB_TESTNET_PRIVATE_KEY` — testnet-only relayer key for recording commitments on BSC testnet (chainId 97). Fund it with a little testnet tBNB.
+- Optional: `BSC_TESTNET_RPC_URL`, `REGISTRY_ADDRESS`, `RECEIPT_ACCESS_TOKEN`, `EVAL_TIMEOUT_MS`, `RATE_LIMIT_*`.
+
+Host and port: Render injects `PORT`. When `PORT` is present the server binds `0.0.0.0:$PORT`, so Render's port scan succeeds and the startup log shows the real host and port it bound (for example `host 0.0.0.0 port 10000`). Locally without `PORT` it binds `127.0.0.1:8787`. An explicit `HOST` always wins.
+
+Honest limits of hosting on Render:
+
+- **Free instances have an ephemeral disk.** `backend/data/` (stored receipts and the local registration index) is lost on every restart, redeploy or spin-down.
+- **Shareable verifier links keep working after a restart.** The receipt travels in the URL fragment (`#/verify?r=sv1.…`), is decoded in the browser, and verification is stateless: offline signature and pinned-signer checks plus an onchain `eth_call` to the registry. Nothing in `backend/data/` is needed for `POST /api/verify`.
+- **Record the commitment before the instance restarts.** `POST /api/commitments` looks up the stored receipt to read its grade and model id; if `backend/data/` was wiped, that lookup returns 404 and the receipt must be evaluated again. Onchain records already written stay on BNB testnet permanently.
+- Free instances spin down after idle time, so the first request after a pause is slow. In-memory rate-limit counters reset on restart.
+- The relayer key lives only in the hosting dashboard environment and is used only server-side; it never reaches the browser. Use a dedicated testnet-only wallet with minimal tBNB.
+
 ## Repository layout
 
 ```
 BNB Privacy Hackathon track Near/
-  package.json / package-lock.json        npm workspaces root (backend, contracts)
+  package.json / package-lock.json        npm workspaces root (backend, contracts), engines.node
+  .node-version                           pins Node 24.24.0
   .env.example                            env names, no real values
   frontend/
     index.html                            single-page demo + public verifier
@@ -266,7 +295,7 @@ BNB Privacy Hackathon track Near/
 ## Tests
 
 - `npm run test:contracts`: 8 passing. Covers register, event, grades A–D, creator = msg.sender, zero hash, invalid grades, empty model, duplicates, unknown lookups.
-- `npm run test:backend`: 74 tests covering commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
+- `npm run test:backend`: 79 tests covering host/port binding (local `127.0.0.1:8787`, hosting `PORT` → `0.0.0.0`, explicit `HOST` wins), Node engine pin, commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (pinned signer, Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
 
 ## Roadmap (not built in this phase)
 

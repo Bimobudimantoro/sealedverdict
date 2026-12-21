@@ -86,5 +86,15 @@ export function getRelayerKey(env = process.env) {
 }
 
 export function getPort(env = process.env) {
-  return Number(env.PORT || 8787);
+  const n = Number(env.PORT);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 8787;
+}
+
+// Bind host: an explicit HOST always wins. Otherwise a hosting platform that
+// injects PORT (Render, Heroku, Fly, ...) needs 0.0.0.0 to pass its port scan;
+// local runs without PORT stay on 127.0.0.1.
+export function getHost(env = process.env) {
+  if (typeof env.HOST === "string" && env.HOST.trim() !== "") return env.HOST.trim();
+  if (typeof env.PORT === "string" && env.PORT.trim() !== "") return "0.0.0.0";
+  return "127.0.0.1";
 }
