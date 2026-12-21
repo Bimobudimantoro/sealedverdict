@@ -415,3 +415,6 @@ html { overflow-x: hidden; }
   .doc-svg, .pipeline-svg { width: auto; height: 128px; max-width: 100%; }
   .near-node .logo-img, .bnb-node .logo-img { width: 116px; height: 116px; }
 }
+/* Phase 6: official SealedVerdict logo replaces the old shield mark (same 36px display slot) */
+.mark { border: none; background: none; }
+.mark .brand-logo { display: block; width: 36px; height: 36px; object-fit: contain; }

@@ -1,5 +1,7 @@
 ﻿# SealedVerdict
 
+<img src="frontend/assets/sealedverdict-logo.png" alt="SealedVerdict logo" width="120" height="120" />
+
 **Prove the verdict. Never expose the evidence.**
 
 BNB Privacy Hackathon Â· NEAR track Â· live on BNB Smart Chain testnet (chainId 97)

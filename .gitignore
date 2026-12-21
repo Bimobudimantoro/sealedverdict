@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 .env
 backend/data/
 contracts/artifacts/
@@ -8,3 +8,4 @@ contracts/types/
 *.log
 sealedverdict-*.zip
 qa-screenshots/
+/sealedverdict-logo.png
