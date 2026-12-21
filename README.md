@@ -223,6 +223,14 @@ No mainnet key and no real funds are used anywhere. Keys stay in the backend pro
 | POST | `/api/verify` | `{receipt, document?}` â†’ verdict (`VERIFIED`/`NOT_REGISTERED`/`MISMATCH`/`MOCK_NOT_ATTESTED`), per-check results including `signer_official`, onchain status against the official server registry, register tx link. Any `registryAddress` in the body is ignored. |
 | GET | `/api/receipts/:commitment` | Private. 404 unless `RECEIPT_ACCESS_TOKEN` is set on the server; then requires the matching bearer token or `X-Receipt-Token`, else 403. |
 
+## Hardening (Phase 5.4)
+
+- **Real client IP**: behind Render (`TRUST_PROXY=1`) the limiter uses the last `X-Forwarded-For` entry, appended by the proxy. Client-supplied entries to its left are ignored, so forged headers cannot move a request to another bucket. Without `TRUST_PROXY`, the header is ignored and the socket address is used.
+- **Credit-drain guard**: `POST /api/evaluate` allows at most 2 concurrent evaluations globally; further callers receive an honest `429 EVAL_BUSY` with `Retry-After`. A global daily quota (`EVAL_DAILY_QUOTA`, default 50) returns `429 EVAL_DAILY_QUOTA` with a friendly message and the reset time (midnight UTC). Both are configurable by env.
+- **Security headers** on pages, assets and API: strict `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, minimal `Permissions-Policy`, and no `X-Powered-By`.
+- **Clean errors**: malformed JSON returns `400 {"error":"Invalid JSON body.","code":"INVALID_JSON"}` with no parser internals. Unknown `/api/*` returns JSON 404; unknown web paths return a simple Notary Vault 404 page. Stack traces are never sent.
+- **Visible redaction**: the hero extract sits on a flat paper strip, with thicker irregular marker bars (ink texture, one bar tilted 0.4 degrees) so the redaction reads clearly on desktop and mobile. No hidden text is in the DOM.
+
 ## Frontend and brand assets
 
 The interface follows a **Notary Vault** design language: a registry of sealed evidence, not a landing page.
@@ -254,7 +262,8 @@ Environment variables to set in the Render dashboard (never in the repo, never c
 
 - `NEAR_AI_API_KEY` â€” NEAR AI Cloud key. Without it the service runs in MOCK mode.
 - `BNB_TESTNET_PRIVATE_KEY` â€” testnet-only relayer key for recording commitments on BSC testnet (chainId 97). Fund it with a little testnet tBNB.
-- Optional: `BSC_TESTNET_RPC_URL`, `REGISTRY_ADDRESS`, `RECEIPT_ACCESS_TOKEN`, `EVAL_TIMEOUT_MS`, `RATE_LIMIT_*`.
+- Optional: `BSC_TESTNET_RPC_URL`, `REGISTRY_ADDRESS`, `RECEIPT_ACCESS_TOKEN`, `EVAL_TIMEOUT_MS`, `RATE_LIMIT_*`, `EVAL_MAX_CONCURRENT` (default 2), `EVAL_DAILY_QUOTA` (default 50).
+- Set `TRUST_PROXY=1` on Render. Render appends the real visitor IP at the end of `X-Forwarded-For`; the rate limiter buckets by that last entry only, so two visitors no longer share one proxy bucket and client-forged earlier entries cannot switch buckets. Leave `TRUST_PROXY` unset when the server is reachable directly, because then the header is ignored entirely.
 
 Host and port: Render injects `PORT`. When `PORT` is present the server binds `0.0.0.0:$PORT`, so Render's port scan succeeds and the startup log shows the real host and port it bound (for example `host 0.0.0.0 port 10000`). Locally without `PORT` it binds `127.0.0.1:8787`. An explicit `HOST` always wins.
 
@@ -313,7 +322,7 @@ BNB Privacy Hackathon track Near/
 ## Tests
 
 - `npm run test:contracts`: 8 passing. Covers register, event, grades Aâ€“D, creator = msg.sender, zero hash, invalid grades, empty model, duplicates, unknown lookups.
-- `npm run test:backend`: 79 tests covering host/port binding (local `127.0.0.1:8787`, hosting `PORT` â†’ `0.0.0.0`, explicit `HOST` wins), Node engine pin, static frontend including the local official NEAR and BNB Chain logo assets, commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (pinned signer, Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
+- `npm run test:backend`: 87 tests covering real-IP rate limiting behind a trusted proxy, evaluate concurrency and daily quota guards, security headers, generic JSON parse errors and 404 responses, plus host/port binding (local `127.0.0.1:8787`, hosting `PORT` â†’ `0.0.0.0`, explicit `HOST` wins), Node engine pin, static frontend including the local official NEAR and BNB Chain logo assets, commitment encoding (`sv1`/`sv2`), signed-text parsing, prompt parsing and number redaction, offline receipt verification (pinned signer, Ed25519, ECDSA, gateway, mock, tampering), API flows, rate limits, body and document size limits, live timeout (504, no mock), live failure (502, no key leak), receipt-link encode/decode, corrupted receipts rejected, sample endpoint, and one live NEAR test that runs when `NEAR_AI_API_KEY` is present and is reported as skipped otherwise.
 
 ## Roadmap (not built in this phase)
 

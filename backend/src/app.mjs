@@ -2,6 +2,7 @@
 // The relay evaluates a document, keeps the signed receipt, and talks to BNB
 // testnet. It never logs or stores raw documents; only hashes leave this layer.
 import { timingSafeEqual } from "node:crypto";
+import { join } from "node:path";
 import express from "express";
 import {
   MODEL_ID,
@@ -10,6 +11,8 @@ import {
   getMode,
   getRegistryAddress,
   getRelayerKey,
+  evalConcurrency,
+  evalDailyQuota,
 } from "./config.mjs";
 import { evaluateDocument } from "./evaluator.mjs";
 import { verifyReceiptOffline } from "./receipt-verify.mjs";
@@ -41,7 +44,43 @@ export function createApp({
 } = {}) {
   const app = express();
   app.disable("x-powered-by");
+
+  // Security headers on every response (pages, assets and API).
+  const CSP = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+  app.use((_req, res, next) => {
+    res.setHeader("Content-Security-Policy", CSP);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+    next();
+  });
+
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
+
+  // Global evaluate protection (credit-drain guard): at most N concurrent
+  // evaluations (default 2) and a daily global quota (default 50).
+  let evaluateRunning = 0;
+  let evaluateDay = new Date().toISOString().slice(0, 10);
+  let evaluateDayCount = 0;
+  function rollDay() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (today !== evaluateDay) {
+      evaluateDay = today;
+      evaluateDayCount = 0;
+    }
+  }
   const limitEvaluate = createRateLimiter({ env, bucket: "evaluate", getMax: (s) => s.evaluateMax });
   const limitCommit = createRateLimiter({ env, bucket: "commit", getMax: (s) => s.commitMax });
   const limitVerify = createRateLimiter({ env, bucket: "verify", getMax: (s) => s.verifyMax });
@@ -64,6 +103,27 @@ export function createApp({
 
   // Evaluate a document. Returns grade + reason + receipt + commitment + unsigned register tx.
   app.post("/api/evaluate", limitEvaluate, async (req, res, next) => {
+    rollDay();
+    const quota = evalDailyQuota(env);
+    if (evaluateDayCount >= quota) {
+      return res.status(429).json({
+        error: "The shared daily demo quota for live TEE evaluations is used up. It resets at midnight UTC. You can still open the public verifier or paste an existing receipt.",
+        code: "EVAL_DAILY_QUOTA",
+        quotaPerDay: quota,
+        retryAfterSeconds: Math.max(1, Math.ceil((Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1) - Date.now()) / 1000)),
+      });
+    }
+    const maxConcurrent = evalConcurrency(env);
+    if (evaluateRunning >= maxConcurrent) {
+      res.setHeader("Retry-After", "5");
+      return res.status(429).json({
+        error: "The evaluator is busy right now (max 2 live evaluations at once to protect the demo budget). Please try again in a few seconds.",
+        code: "EVAL_BUSY",
+        retryAfterSeconds: 5,
+      });
+    }
+    evaluateRunning += 1;
+    evaluateDayCount += 1;
     try {
       const document = req.body?.document;
       const out = await evaluate(document, { env });
@@ -85,6 +145,8 @@ export function createApp({
       });
     } catch (err) {
       next(err);
+    } finally {
+      evaluateRunning = Math.max(0, evaluateRunning - 1);
     }
   });
 
@@ -267,13 +329,34 @@ export function createApp({
 
   app.use(express.static(FRONTEND_DIR, { index: "index.html", extensions: ["html"] }));
 
-  // Error handler: never echo request body or secrets.
+  // Unknown API route: JSON 404, never HTML.
+  app.use((req, res, next) => {
+    if (req.path.startsWith("/api/")) {
+      return res.status(404).json({ error: "Not found", code: "NOT_FOUND" });
+    }
+    next();
+  });
+
+  // Unknown web page: simple Notary Vault 404 page.
+  app.use((_req, res) => {
+    res.status(404).sendFile(join(FRONTEND_DIR, "404.html"));
+  });
+
+  // Error handler: never echo request body, parser internals, stack traces or secrets.
   app.use((err, _req, res, _next) => {
     const bodyTooLarge = err?.type === "entity.too.large";
+    const badJson =
+      err?.type === "entity.parse.failed" ||
+      (err instanceof SyntaxError && Number(err?.status) === 400 && "body" in err);
+    if (badJson) {
+      return res.status(400).json({ error: "Invalid JSON body.", code: "INVALID_JSON" });
+    }
     const status = bodyTooLarge ? 413 : Number(err?.status) || 500;
     const message = bodyTooLarge
       ? "Request body too large. Max JSON body is 256 KB; max document is 200,000 characters."
-      : String(err?.message || "Internal error").slice(0, 300);
+      : status >= 500 && status !== 502 && status !== 504
+        ? "Internal server error."
+        : String(err?.message || "Request failed").slice(0, 300);
     res.status(status).json({
       error: message,
       code: bodyTooLarge ? "BODY_TOO_LARGE" : err?.code || undefined,

@@ -26,9 +26,32 @@ export function rateLimitSettings(env = process.env) {
   };
 }
 
-export function clientIp(req) {
-  // Direct socket address; no trust proxy, so X-Forwarded-For is ignored.
-  return req.socket?.remoteAddress || req.ip || "unknown";
+import { trustProxy } from "./config.mjs";
+
+function normalizeIp(value) {
+  const s = String(value || "").trim();
+  if (!s) return "";
+  if (s.startsWith("[")) {
+    const end = s.indexOf("]");
+    return end > -1 ? s.slice(1, end) : s;
+  }
+  const v4port = s.match(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/);
+  if (v4port) return v4port[1];
+  return s.replace(/^::ffff:/i, "");
+}
+
+export function clientIp(req, env = process.env) {
+  const socket = normalizeIp(req.socket?.remoteAddress || req.ip || "unknown");
+  // Behind a trusted reverse proxy (Render: TRUST_PROXY=1) the proxy appends
+  // the real client IP at the end of X-Forwarded-For. Only that last entry is
+  // trusted; earlier entries can be forged by the client and are ignored.
+  if (trustProxy(env)) {
+    const header = req.headers?.["x-forwarded-for"];
+    const raw = Array.isArray(header) ? header.join(",") : String(header || "");
+    const parts = raw.split(",").map(normalizeIp).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return socket || "unknown";
 }
 
 // Returns middleware for one bucket. `getMax(settings)` picks the limit.
@@ -45,7 +68,7 @@ export function createRateLimiter({ env = process.env, bucket, getMax, now = () 
   return function rateLimit(req, res, next) {
     const settings = rateLimitSettings(env);
     const max = getMax(settings);
-    const ip = clientIp(req);
+    const ip = clientIp(req, env);
     const key = `${bucket}:${ip}`;
     const t = now();
     let entry = hits.get(key);

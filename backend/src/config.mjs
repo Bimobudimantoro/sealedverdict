@@ -98,3 +98,25 @@ export function getHost(env = process.env) {
   if (typeof env.PORT === "string" && env.PORT.trim() !== "") return "0.0.0.0";
   return "127.0.0.1";
 }
+
+// Trust proxy: when running behind Render (or a similar reverse proxy that
+// appends the real client IP to X-Forwarded-For), set TRUST_PROXY=1 so the
+// rate limiter buckets by the real client IP instead of the shared proxy IP.
+// The last entry of X-Forwarded-For is used, because the proxy appends the
+// real client IP at the end; client-supplied spoofed entries to its left are
+// ignored. Never set this when the server is reachable directly without a
+// trusted proxy, because a client could then forge the header.
+export function trustProxy(env = process.env) {
+  const v = String(env.TRUST_PROXY || "").trim().toLowerCase();
+  return v === "1" || v === "true" || v === "yes" || v === "on";
+}
+
+// Concurrency and daily-quota guards for /api/evaluate (credit drain protection).
+export function evalConcurrency(env = process.env) {
+  const n = Number(env.EVAL_MAX_CONCURRENT);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 2;
+}
+export function evalDailyQuota(env = process.env) {
+  const n = Number(env.EVAL_DAILY_QUOTA);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 50;
+}

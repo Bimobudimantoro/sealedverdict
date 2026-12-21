@@ -361,3 +361,22 @@ html { overflow-x: hidden; }
 @media (max-width: 1020px) { .hero-watermark { top: 34px; right: 8px; } }
 @media (max-width: 720px) { .hero-watermark { top: 28px; right: 10px; } }
 @media (max-width: 720px) { .hero-watermark { top: 30px; right: 20px; } }
+/* Phase 5.4: visible marker redaction on a flat paper extract + 404 page */
+.excerpt { background: #e9e5d8; color: #16171a; border-left: 3px solid var(--seal); padding: 12px 16px 14px; margin-bottom: 24px; max-width: 66ch; }
+.excerpt-label { color: #55565a; font-weight: 700; }
+.excerpt p { color: #1f2024; font-size: 13.5px; }
+.excerpt .redact { height: 17px; vertical-align: -0.18em; margin: 0 3px; }
+.excerpt .redact.r1 { width: 104px; height: 15px; }
+.excerpt .redact.r2 { width: 152px; height: 17px; }
+.excerpt .redact.r3 { width: 120px; height: 14px; }
+.redact i { border-radius: 44% 56% 47% 53% / 60% 44% 56% 40%; background: repeating-linear-gradient(93deg, rgba(255,255,255,.09) 0 1px, transparent 1px 4px), linear-gradient(100deg, #000 0%, #1d1d20 28%, #050505 55%, #18181b 80%, #000 100%); }
+.excerpt .redact.r2 i { width: 98%; }
+.excerpt .redact.r3 i { width: 100%; height: 94%; }
+.notfound { padding-top: 72px; padding-bottom: 72px; }
+@media (max-width: 720px) {
+  .excerpt { padding: 11px 13px 13px; }
+  .excerpt p { font-size: 12.5px; line-height: 2.05; }
+  .excerpt .redact.r1 { width: 88px; height: 15px; }
+  .excerpt .redact.r2 { width: 126px; height: 17px; }
+  .excerpt .redact.r3 { width: 100px; height: 14px; }
+}
