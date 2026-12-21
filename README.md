@@ -229,7 +229,7 @@ No mainnet key and no real funds are used anywhere. Keys stay in the backend pro
 - **Credit-drain guard**: `POST /api/evaluate` allows at most 2 concurrent evaluations globally; further callers receive an honest `429 EVAL_BUSY` with `Retry-After`. A global daily quota (`EVAL_DAILY_QUOTA`, default 50) returns `429 EVAL_DAILY_QUOTA` with a friendly message and the reset time (midnight UTC). Both are configurable by env.
 - **Security headers** on pages, assets and API: strict `Content-Security-Policy` (`default-src 'self'`, `script-src 'self'`, `style-src 'self'`, `img-src 'self' data:`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, minimal `Permissions-Policy`, and no `X-Powered-By`.
 - **Clean errors**: malformed JSON returns `400 {"error":"Invalid JSON body.","code":"INVALID_JSON"}` with no parser internals. Unknown `/api/*` returns JSON 404; unknown web paths return a simple Notary Vault 404 page. Stack traces are never sent.
-- **Visible redaction**: the hero extract sits on a flat paper strip, with thicker irregular marker bars (ink texture, one bar tilted 0.4 degrees) so the redaction reads clearly on desktop and mobile. No hidden text is in the DOM.
+- **Visible redaction**: the hero extract is a dark hairline strip (ink-blue left rule, no white block) with thick flat black marker bars: slightly irregular rectangular ends, a very thin pale rim so they read on the dark ground, ink texture, one bar tilted 0.4 degrees. No hidden text is in the DOM.
 
 ## Frontend and brand assets
 
