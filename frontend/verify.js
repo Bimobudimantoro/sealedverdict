@@ -65,6 +65,13 @@ async function runVerify() {
   const btn = $("btn-verify");
   const seq = ++verifySeq;
   btn.disabled = true;
+  // Hero step 05: check marks light up in sequence while the verifier runs.
+  const verifyNode = document.querySelector(".verify-node");
+  if (verifyNode) {
+    verifyNode.classList.remove("checking");
+    void verifyNode.getBoundingClientRect();
+    verifyNode.classList.add("checking");
+  }
   setStatus(status, "Verifying signature, pinned signer, and onchain commitment…");
   try {
     // The registry address is chosen by the server, never by this page.

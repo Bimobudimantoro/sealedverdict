@@ -30,6 +30,13 @@ function renderResult() {
   // Grade moment
   const card = $("grade-card");
   card.dataset.grade = grade;
+  // Hero step 03 mirrors the grade letter and its color (A green, B blue, C yellow, D red).
+  const heroGlyph = $("hero-grade-glyph");
+  if (heroGlyph) {
+    heroGlyph.textContent = grade || "A";
+    const heroNode = heroGlyph.closest(".grade-node");
+    if (heroNode) heroNode.dataset.grade = grade || "A";
+  }
   $("res-grade").textContent = r.grade;
   $("res-grade").dataset.grade = grade;
   $("res-grade-label").textContent = GRADE_NOTES[grade] || "";

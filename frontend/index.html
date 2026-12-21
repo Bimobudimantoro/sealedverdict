@@ -75,8 +75,35 @@
             </div>
             <div class="p-label"><span class="p-num">02</span><span class="p-name">NEAR TEE</span><span class="p-sub">Private inference, attested</span></div>
           </div>
-          <div class="pnode grade-node">
-            <div class="p-ico grade-ico" aria-hidden="true">A</div>
+          <div class="pnode grade-node" data-grade="A">
+            <div class="p-ico grade-ico" aria-hidden="true">
+              <svg class="pipeline-svg grade-svg" viewBox="0 0 132 156" role="img" aria-label="Certificate with a seal and a large grade letter">
+                <defs>
+                  <linearGradient id="certFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15224a"/><stop offset="1" stop-color="#0a1228"/></linearGradient>
+                  <radialGradient id="gradeGlow" cx=".5" cy=".5" r=".5"><stop offset="0" class="gs1" stop-opacity=".55"/><stop offset="1" class="gs1" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle class="grade-halo" cx="66" cy="72" r="62" fill="url(#gradeGlow)"/>
+                <g class="grade-cert">
+                  <rect x="16" y="12" width="100" height="132" rx="11" fill="url(#certFill)" stroke="currentColor" stroke-width="2.4"/>
+                  <rect x="22" y="18" width="88" height="120" rx="7" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/>
+                  <path d="M16 39h100" stroke="currentColor" stroke-width="2" opacity=".55"/>
+                  <path d="M30 25h30M74 25h28" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+                  <circle cx="66" cy="72" r="42" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".5"/>
+                  <circle class="grade-ring" cx="66" cy="72" r="36" fill="#0a1a3f" stroke="currentColor" stroke-width="2.6"/>
+                  <circle cx="66" cy="72" r="29" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3.5 5" opacity=".8"/>
+                </g>
+<!--H3B-->
+                <g class="grade-seal">
+                  <path d="M44 106l-9 22 11-5 6 10 8-21z" fill="currentColor" opacity=".85"/>
+                  <path d="M88 106l9 22-11-5-6 10-8-21z" fill="currentColor" opacity=".85"/>
+                  <circle cx="66" cy="72" r="36" fill="none" stroke="currentColor" stroke-width="2.6"/>
+                  <text id="hero-grade-glyph" x="66" y="89" text-anchor="middle" font-size="48" font-weight="850" fill="currentColor" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">A</text>
+                </g>
+                <g stroke="#9db2ff" stroke-width="3" stroke-linecap="round" opacity=".6">
+                  <path d="M40 128h52"/><path d="M46 135h40"/>
+                </g>
+              </svg>
+            </div>
             <div class="p-label"><span class="p-num">03</span><span class="p-name">Grade + reason</span><span class="p-sub">Signed receipt</span></div>
           </div>
           <div class="pnode bnb-node onchain">
@@ -86,15 +113,47 @@
             <div class="p-label"><span class="p-num">04</span><span class="p-name">Commitment on BNB</span><span class="p-sub">Hash only, never the file</span></div>
           </div>
           <div class="pnode verify-node">
-            <div class="p-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10.4"/><path d="M7.6 12.4l3 3 5.8-6.2"/></svg>
+            <div class="p-ico verify-ico" aria-hidden="true">
+              <svg class="pipeline-svg verify-svg" viewBox="0 0 132 156" role="img" aria-label="Magnifying glass checking a receipt with a list of passing checks">
+                <defs>
+                  <linearGradient id="receiptFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14244a"/><stop offset="1" stop-color="#081428"/></linearGradient>
+                  <radialGradient id="verifyGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#57d8ff" stop-opacity=".42"/><stop offset="1" stop-color="#57d8ff" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle class="verify-halo" cx="68" cy="78" r="62" fill="url(#verifyGlow)"/>
+                <rect x="18" y="12" width="92" height="132" rx="11" fill="url(#receiptFill)" stroke="#9db2ff" stroke-width="2.4"/>
+                <g stroke="#9db2ff" stroke-width="3" stroke-linecap="round" opacity=".5">
+                  <path d="M30 28h34"/><path d="M30 38h52"/><path d="M30 126h26"/><path d="M30 134h40"/>
+                </g>
+                <circle cx="90" cy="30" r="8" fill="none" stroke="#9db2ff" stroke-width="1.8" opacity=".7"/>
+                <path d="M86.5 30l2.4 2.4 4.2-4.6" fill="none" stroke="#9db2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+                <circle cx="68" cy="78" r="36" fill="#04101f" fill-opacity=".88" stroke="#57d8ff" stroke-width="3"/>
+                <circle cx="68" cy="78" r="29" fill="none" stroke="#57d8ff" stroke-width="1.3" stroke-dasharray="3.5 5" opacity=".65"/>
+                <path d="M96 106l18 18" stroke="#57d8ff" stroke-width="7" stroke-linecap="round"/>
+                <path d="M98 108l14 14" stroke="#bff0ff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<!--H5B-->
+                <g class="tick tick1" fill="none" stroke="#57d8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="55" cy="64" r="5.5"/>
+                  <path d="M52.4 64.2l1.9 1.9 3.3-3.7" stroke="#bff0ff"/>
+                  <path d="M66 64h21" stroke="#9db2ff" opacity=".85"/>
+                </g>
+                <g class="tick tick2" fill="none" stroke="#57d8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="55" cy="78" r="5.5"/>
+                  <path d="M52.4 78.2l1.9 1.9 3.3-3.7" stroke="#bff0ff"/>
+                  <path d="M66 78h17" stroke="#9db2ff" opacity=".85"/>
+                </g>
+                <g class="tick tick3" fill="none" stroke="#57d8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="55" cy="92" r="5.5"/>
+                  <path d="M52.4 92.2l1.9 1.9 3.3-3.7" stroke="#bff0ff"/>
+                  <path d="M66 92h21" stroke="#9db2ff" opacity=".85"/>
+                </g>
+              </svg>
             </div>
             <div class="p-label"><span class="p-num">05</span><span class="p-name">Verifier checks</span><span class="p-sub">Anyone, without the file</span></div>
           </div>
         </div>
       </div>
 
-            <div class="trust">
+      <div class="trust">
         <strong>Trust limits, stated plainly:</strong>
         <ul>
           <li>A fake or altered document is not detected. The grade reflects only what you submit.</li>

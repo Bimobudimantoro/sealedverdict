@@ -90,6 +90,13 @@ function revealSeal() {
   // Force a reflow so the reveal animation replays for each new result.
   void card.offsetWidth;
   card.classList.add("revealed");
+  // Hero step 03 seal pulses once when a grade comes out.
+  const node = document.querySelector(".grade-node");
+  if (node) {
+    node.classList.remove("pulse");
+    void node.getBoundingClientRect();
+    node.classList.add("pulse");
+  }
 }
 
 function parseHash() {
