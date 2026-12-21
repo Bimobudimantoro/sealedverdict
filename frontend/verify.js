@@ -33,6 +33,7 @@ $("btn-load-link").addEventListener("click", () => {
 $("verify-receipt-file").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
+  if ($("verify-file-name")) $("verify-file-name").textContent = file.name;
   $("verify-receipt").value = await file.text();
   setStatus($("verify-status"), `Loaded ${file.name}`);
 });
@@ -41,6 +42,7 @@ $("btn-verify-clear").addEventListener("click", () => {
   $("verify-receipt").value = "";
   $("verify-doc").value = "";
   $("verify-receipt-file").value = "";
+  if ($("verify-file-name")) $("verify-file-name").textContent = "No file selected";
   $("verify-link").value = "";
   $("verify-output").hidden = true;
   setStatus($("verify-status"), "Cleared");

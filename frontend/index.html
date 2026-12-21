@@ -31,23 +31,25 @@
     <section id="screen-submit" class="screen">
       <div class="hero">
         <div class="hero-watermark" aria-hidden="true">
-          <svg viewBox="0 0 320 320" width="520" height="520">
+          <svg viewBox="0 0 320 320" width="400" height="400">
             <defs>
-              <path id="wmTop" d="M 34 160 A 126 126 0 0 1 286 160" />
-              <path id="wmBot" d="M 294 160 A 134 134 0 0 1 26 160" />
+              <path id="wmTop" d="M 36 160 A 124 124 0 0 1 284 160" />
+              <path id="wmBot" d="M 36 160 A 124 124 0 0 0 284 160" />
             </defs>
             <circle cx="160" cy="160" r="150" fill="none" stroke="currentColor" stroke-width="3" />
             <circle cx="160" cy="160" r="144" fill="none" stroke="currentColor" stroke-width="1" />
-            <circle cx="160" cy="160" r="100" fill="none" stroke="currentColor" stroke-width="1.2" />
-            <circle cx="160" cy="160" r="94" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" />
-            <text class="wm-text"><textPath href="#wmTop" startOffset="50%" text-anchor="middle">SEALEDVERDICT · OFFICE OF PRIVATE VERDICTS</textPath></text>
-            <text class="wm-text"><textPath href="#wmBot" startOffset="50%" text-anchor="middle">PROVE THE VERDICT · NEVER EXPOSE THE EVIDENCE</textPath></text>
+            <circle cx="160" cy="160" r="102" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="160" cy="160" r="96" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" />
+            <text class="wm-text wm-top"><textPath href="#wmTop" startOffset="50%" text-anchor="middle">OFFICE OF PRIVATE VERDICT</textPath></text>
+            <text class="wm-text wm-bot"><textPath href="#wmBot" startOffset="50%" text-anchor="middle">NEVER EXPOSE THE EVIDENCE</textPath></text>
+            <circle cx="36" cy="160" r="2.6" fill="currentColor" />
+            <circle cx="284" cy="160" r="2.6" fill="currentColor" />
             <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
-              <path d="M160 108l42 18v30c0 26-17 47-42 56-25-9-42-30-42-56v-30l42-18z" />
-              <rect x="145" y="158" width="30" height="22" rx="1" />
-              <path d="M151 158v-8a9 9 0 0118 0v8" />
+              <path d="M160 110l40 17v29c0 25-16 45-40 54-24-9-40-29-40-54v-29l40-17z" />
+              <rect x="146" y="160" width="28" height="21" rx="1" />
+              <path d="M152 160v-8a8 8 0 0116 0v8" />
+              <circle cx="160" cy="170.5" r="2.4" fill="currentColor" stroke="none" />
             </g>
-            <path d="M70 160l18 0M232 160l18 0" stroke="currentColor" stroke-width="2.4" />
           </svg>
         </div>
 
@@ -58,7 +60,7 @@
             <p class="sub">Grade a sensitive document inside a NEAR TEE, then let anyone verify the outcome on BNB without ever seeing the file.</p>
             <div class="excerpt" aria-hidden="true">
               <span class="excerpt-label">EXTRACT FROM SOURCE · REDACTED FOR DISPLAY</span>
-              <p>Applicant earns <span class="redact"><b class="b1"></b></span> per month. Identity no. <span class="redact"><b class="b2"></b></span> and employer <span class="redact"><b class="b3"></b></span></p>
+              <p>Applicant earns <span class="redact r1" aria-hidden="true"><i></i></span> per month. Identity no. <span class="redact r2" aria-hidden="true"><i></i></span> and employer <span class="redact r3" aria-hidden="true"><i></i></span></p>
             </div>
             <div class="row hero-actions">
               <a class="btn primary" href="#demo-card">Try the live demo</a>
@@ -189,7 +191,11 @@
         <div id="sample-row" class="row sample-row"></div>
 
         <label class="field-label" for="doc-file">Or upload plain text (.txt, .md, .json, .csv)</label>
-        <input id="doc-file" type="file" accept=".txt,.md,.json,.csv,text/plain" />
+        <div class="file-field">
+          <label class="file-btn" for="doc-file">Choose file</label>
+          <span id="doc-file-name" class="file-name" aria-live="polite">No file selected</span>
+          <input id="doc-file" class="file-input" type="file" accept=".txt,.md,.json,.csv,text/plain" />
+        </div>
         <div class="or">— or paste your own —</div>
         <label class="field-label" for="doc-text">Document text</label>
         <textarea id="doc-text" rows="9" placeholder="Paste the sensitive document here. It stays in this browser tab until you press Evaluate."></textarea>
@@ -341,7 +347,11 @@
         </div>
 
         <label class="field-label" for="verify-receipt">Receipt JSON (paste or upload)</label>
-        <input id="verify-receipt-file" type="file" accept=".json,application/json" />
+        <div class="file-field">
+          <label class="file-btn" for="verify-receipt-file">Choose file</label>
+          <span id="verify-file-name" class="file-name" aria-live="polite">No file selected</span>
+          <input id="verify-receipt-file" class="file-input" type="file" accept=".json,application/json" />
+        </div>
         <textarea id="verify-receipt" rows="6" placeholder='{"version":1,"mode":"live",...}'></textarea>
 
         <label class="field-label" for="verify-doc">Optional: original document (hashed only, never displayed)</label>

@@ -179,6 +179,7 @@ async function loadSamples() {
 $("doc-file").addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
+  if ($("doc-file-name")) $("doc-file-name").textContent = file.name;
   const text = await file.text();
   $("doc-text").value = text;
   setStatus($("submit-status"), `Loaded ${file.name} (${text.length} chars, not sent yet)`);
@@ -187,6 +188,7 @@ $("doc-file").addEventListener("change", async (e) => {
 $("btn-clear").addEventListener("click", () => {
   $("doc-text").value = "";
   $("doc-file").value = "";
+  if ($("doc-file-name")) $("doc-file-name").textContent = "No file selected";
   SV.last = null;
   SV.lastDocument = null;
   try {

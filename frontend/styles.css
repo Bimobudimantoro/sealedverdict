@@ -323,3 +323,41 @@ textarea:focus, input:focus { outline: 1px solid var(--seal); outline-offset: 0;
 }
 html { overflow-x: hidden; }
 .hero { overflow: hidden; }
+/* Phase 5.3 fixes */
+/* 1. Marker-stroke redaction bars (bar only; no hidden text in DOM) */
+.excerpt .redact { display: inline-block; vertical-align: -0.08em; margin: 0 2px; height: 0.82em; line-height: 1; overflow: visible; background: none; border: none; }
+.excerpt .redact.r1 { width: 92px; height: 12px; }
+.excerpt .redact.r2 { width: 142px; height: 14px; }
+.excerpt .redact.r3 { width: 112px; height: 11px; transform: rotate(-0.42deg); }
+.redact i { display: block; width: 100%; height: 100%; transform-origin: left center; border-radius: 46% 54% 48% 52% / 58% 46% 54% 42%; clip-path: polygon(1.5% 18%, 4% 2%, 22% 0, 55% 6%, 88% 1%, 98% 12%, 100% 46%, 99% 86%, 95% 100%, 70% 94%, 42% 100%, 12% 95%, 2% 84%, 0 52%); background: repeating-linear-gradient(93deg, rgba(255,255,255,.055) 0 1px, transparent 1px 5px), linear-gradient(100deg, #040405 0%, #17171a 30%, #070708 56%, #121214 80%, #040405 100%); animation: redactSweep .72s cubic-bezier(.3,.7,.2,1) both; }
+.excerpt .redact.r2 i { width: 97%; animation-delay: .16s; }
+.excerpt .redact.r3 i { width: 99%; height: 92%; animation-delay: .32s; }
+@media (prefers-reduced-motion: reduce) { .excerpt .redact i { animation: none !important; transform: none !important; } }
+
+/* 2. Watermark seal: whole circle inside hero, clear of the case metadata */
+.hero-watermark { top: 8px; right: 332px; width: 392px; height: 392px; opacity: .15; transform: rotate(-12deg); }
+.hero .wm-text { font-family: var(--mono); font-size: 17px; font-weight: 700; }
+.hero .wm-top textPath { letter-spacing: 5.4px; }
+.hero .wm-bot textPath { letter-spacing: 4.2px; }
+@media (max-width: 1020px) {
+  .hero-watermark { top: 10px; right: 8px; width: 300px; height: 300px; opacity: .13; transform: rotate(-11deg); }
+  .hero .wm-text { font-size: 17px; }
+}
+@media (max-width: 720px) {
+  .hero-watermark { top: 6px; right: 4px; width: 232px; height: 232px; opacity: .12; transform: rotate(-10deg); }
+  .hero .wm-text { font-size: 17px; }
+}
+
+/* 3. Custom CHOOSE FILE control */
+.file-field { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 6px; }
+.file-field .file-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid var(--hair-2); border-radius: 2px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--paper); cursor: pointer; user-select: none; }
+.file-field .file-btn:hover { border-color: var(--paper); }
+.file-field .file-name { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; line-height: 1.4; }
+.file-field .file-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; opacity: 0; }
+.file-field:focus-within .file-btn { outline: 1px solid var(--seal); outline-offset: 2px; }
+/* 5.3 tuning after measurement */
+.hero-watermark { top: 44px; }
+.hero .wm-top textPath, .hero .wm-bot textPath { letter-spacing: 4.4px; }
+@media (max-width: 1020px) { .hero-watermark { top: 34px; right: 8px; } }
+@media (max-width: 720px) { .hero-watermark { top: 28px; right: 10px; } }
+@media (max-width: 720px) { .hero-watermark { top: 30px; right: 20px; } }
